@@ -1,6 +1,6 @@
 "use strict";
 
-// Страница «Сервис»: обновление iof, расписание обслуживания, задания и журнал cron, запуски из панели.
+// Страница "Сервис": обновление iof, расписание обслуживания, задания и журнал cron, запуски из панели.
 
 const svc = { info: null, channel: "stable", jobs: [], schedule: null, saving: null, updates: null, checking: false, updating: null, request: null };
 const scheduleDefaults = { nightly: "04:00", reach: "04:10" };
@@ -38,7 +38,7 @@ function cronHuman(line) {
 function cronCell(line) {
   const when = line.trim().split(/\s+/).slice(0, line.trim().startsWith("@") ? 1 : 5).join(" ");
   const human = cronHuman(line);
-  return `<code>${esc(when)}</code>${human ? ` · ${human}` : ""}`;
+  return `<code>${esc(when)}</code>${human ? ` / ${human}` : ""}`;
 }
 
 function kv(rows) {
@@ -50,7 +50,7 @@ function fmtJobTime(j) {
   const d = new Date(j.started * 1000);
   const today = d.toDateString() === new Date().toDateString();
   const when = today ? d.toLocaleTimeString("ru-RU") : d.toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-  return j.finished ? `${when} · ${fmtMs(Math.round((j.finished - j.started) * 1000))}` : when;
+  return j.finished ? `${when} / ${fmtMs(Math.round((j.finished - j.started) * 1000))}` : when;
 }
 
 
@@ -61,7 +61,7 @@ function renderVersion() {
   const open = $("#version details")?.open;
   const rows = [
     ["Установлена", fmtVersion(i.version)],
-    ["Клон", `<span class="mono">${esc(i.src)}</span>${i.src_version ? `, ${fmtVersion(i.src_version)}` : ' <span class="muted">— git-клона нет</span>'}`],
+    ["Клон", `<span class="mono">${esc(i.src)}</span>${i.src_version ? `, ${fmtVersion(i.src_version)}` : ' <span class="muted">- git-клона нет</span>'}`],
   ];
   if (i.update_log) {
     const when = new Date(i.update_log.at * 1000).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" });
@@ -80,7 +80,7 @@ function renderUpdates() {
   if (i.error) {
     html = `<div class="note crit">${icon("crit")}<div>iof не ответил: ${esc(i.error)}</div></div>`;
   } else if (svc.checking) {
-    html = `<div class="note"><span class="spinner" aria-hidden="true"></span><div>Проверяю опубликованные релизы…</div></div>`;
+    html = `<div class="note"><span class="spinner" aria-hidden="true"></span><div>Проверяю опубликованные релизы...</div></div>`;
   } else if (u?.error) {
     html = `<div class="note crit">${icon("crit")}<div>Не удалось проверить: ${esc(u.error)}</div></div>`;
   } else if (u?.channels) {
@@ -135,10 +135,10 @@ function renderCheck() {
     ["Раз в сутки", dailyCell(i.daily)],
   ]);
   const hints = [];
-  if (!cron) hints.push("В «Задачах панели» укажи расписание <code>*/5 * * * *</code> и команду <code>/usr/local/bin/iof check >/dev/null 2>&1</code>.");
+  if (!cron) hints.push("В \"Задачах панели\" укажи расписание <code>*/5 * * * *</code> и команду <code>/usr/local/bin/iof check >/dev/null 2>&1</code>.");
   if (tgHint) hints.push(tgHint);
   if ((i.bot || i.tg) && c) hints.push("В Telegram уходит сообщение, только когда состояние узла меняется.");
-  hints.push("Раз в сутки <code>iof check</code> ещё проверяет, вышла ли новая версия iof и отвечают ли с узлов российские серверы (<code>RU_TARGETS</code> в <code>/root/iof/iof.env</code>): об этом бот пишет тем, кому отмечены «Обновления iof» и «Доступ к РФ». Сейчас: <code>sudo iof check --daily</code>.");
+  hints.push("Раз в сутки <code>iof check</code> ещё проверяет, вышла ли новая версия iof и отвечают ли с узлов российские серверы (<code>RU_TARGETS</code> в <code>/root/iof/iof.env</code>): об этом бот пишет тем, кому отмечены \"Обновления iof\" и \"Доступ к РФ\". Сейчас: <code>sudo iof check --daily</code>.");
   $("#check-hint").hidden = !hints.length;
   $("#check-hint").innerHTML = hints.join("<br>");
 }
@@ -187,7 +187,7 @@ function renderNightly() {
   }
   $("#nightly").innerHTML = kv(rows);
   const hints = [];
-  if (n) hints.push("Здесь видно, на скольких узлах запустилось обновление и перезагрузка. Как прошло на узле — в его <code>/var/log/iof-nightly.log</code>");
+  if (n) hints.push("Здесь видно, на скольких узлах запустилось обновление и перезагрузка. Как прошло на узле - в его <code>/var/log/iof-nightly.log</code>");
   if (cron && tgHint) hints.push(tgHint);
   $("#nightly-hint").hidden = !hints.length;
   $("#nightly-hint").innerHTML = hints.join("<br>");
@@ -201,7 +201,7 @@ function renderSchedule() {
   const busy = !!svc.saving || !!svc.info?.migrate;
   $("#cron-add").disabled = busy || !!plan.error;
   for (const button of document.querySelectorAll(".cron-actions button")) button.disabled = busy;
-  $("#schedule-zone").textContent = `Время управляющего сервера · ${plan.zone}`;
+  $("#schedule-zone").textContent = `Время управляющего сервера / ${plan.zone}`;
   for (const [kind, fallback] of Object.entries(scheduleDefaults)) {
     const data = plan.schedules[kind];
     const form = $(`#schedule-${kind}`);
@@ -211,7 +211,7 @@ function renderSchedule() {
     input.dataset.saved = shown;
     input.disabled = busy || !!data.error;
     form.querySelector("button").disabled = input.disabled;
-    form.querySelector("[data-state]").textContent = svc.saving === kind ? "Сохраняю…"
+    form.querySelector("[data-state]").textContent = svc.saving === kind ? "Сохраняю..."
       : data.error || (data.time ? `Каждый день в ${data.time}` : "Расписание ещё не задано");
   }
 }
@@ -283,7 +283,7 @@ function openCronDialog(action, job = null) {
   if (deleting) {
     $("#cron-delete-note").textContent = script ? "Скрипт потеряет право на исполнение, и run-parts пропустит его."
       : job.managed ? "Будут удалены ежедневный запуск проверки из РФ и её запуск после перезагрузки."
-      : `Расписание ${job.schedule} · ${job.user} · ${job.source}`;
+      : `Расписание ${job.schedule} / ${job.user} / ${job.source}`;
     $("#cron-delete-command").textContent = job.command;
   } else {
     const source = $("#cron-source");
@@ -345,18 +345,24 @@ function renderReach() {
   const result = svc.info.reach;
   $("#reach-more").hidden = !result;
   if (!result) return;
-  $("#reach-summary").textContent = `Последняя проверка · ${fmtStamp(result.started)}`;
+  $("#reach-summary").textContent = `Последняя проверка / ${fmtStamp(result.started)}`;
   $("#reach-log").textContent = result.log.join("\n");
 }
 
-async function loadSchedule(request) {
+async function loadSchedule(request, replace) {
   const previous = svc.schedule;
+  const finish = !previous || replace
+    ? skeletonRegions(document, ".schedule-controls[data-skeleton], #cron-tasks")
+    : null;
   try {
     const plan = DEMO ? demoSchedule() : await getJson("api/service/schedule", request.signal);
     if (request !== svc.request || svc.saving || previous !== svc.schedule) return;
+    finish?.();
     applySchedule(plan);
   } catch (e) {
     if (request === svc.request) formError(`Не удалось загрузить расписание: ${e.message}`, "#schedule-error");
+  } finally {
+    finish?.();
   }
 }
 
@@ -383,10 +389,10 @@ async function loadCronLog() {
   button.disabled = true;
   const source = $("#cron-log-source");
   const log = $("#cron-log");
-  source.textContent = "Загружаю журнал…";
+  source.textContent = "Загружаю журнал...";
   try {
     const data = DEMO ? demoCronLog() : await getJson("api/service/cron-log");
-    source.textContent = data.error || `${data.source} · последние ${data.lines.length} ${plural(data.lines.length, ["запись", "записи", "записей"])}`;
+    source.textContent = data.error || `${data.source} / последние ${data.lines.length} ${plural(data.lines.length, ["запись", "записи", "записей"])}`;
     log.textContent = data.lines.join("\n");
     log.hidden = !data.lines.length;
     button.textContent = "Обновить журнал";
@@ -425,10 +431,12 @@ function render() {
 async function loadInfo({ replace = false } = {}) {
   svc.request?.abort();
   const request = svc.request = new AbortController();
-  const finish = !svc.info || replace ? skeletonRegions($("#service-info")) : null;
+  const finish = !svc.info || replace
+    ? skeletonRegions($("#service-info"), "[data-skeleton]:not(.schedule-controls)")
+    : null;
   $("#refresh").setAttribute("aria-busy", "true");
   const jobs = loadJobs(request, replace);
-  const schedule = loadSchedule(request);
+  const schedule = loadSchedule(request, replace);
   try {
     const info = DEMO ? await demoService(false) : await getJson("api/service", request.signal);
     if (request !== svc.request) return false;
@@ -504,7 +512,7 @@ async function update(rollback = false) {
   const question = rollback
     ? `Вернуться на стабильную ${target.tag}? Это понижение версии iof и панели. Настройки сохраняются, но старый код может не поддерживать новые возможности. Подтверждаешь возврат?`
     : `Установить ${channel === "test" ? "тестовую" : "стабильную"} версию ${target.tag}? Будет установлен именно этот тег. После установки панель перезапустится.`;
-  if (!confirm(question)) return;
+  if (!await confirmOperation({title:"Обновление управляющего сервера",target:target.tag,phrase:target.tag,description:question})) return;
   formError("", "#action-error");
   try {
     const body = { action: rollback ? "rollback" : "update", channel, tag: target.tag, revision: target.revision };
@@ -512,7 +520,7 @@ async function update(rollback = false) {
     const id = DEMO ? demoUpdateJob(body) : (await postJson("api/service", body)).job;
     svc.updating = { id, target: { ...target }, channel, from: svc.info.version, last: null, started: Date.now() / 1000 };
     renderUpdates();
-    $("#job").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    $("#job").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "nearest" });
     pollUpdate();
   } catch (e) {
     formError(e.message, "#action-error");
@@ -537,7 +545,7 @@ async function pollUpdate() {
     jobs = DEMO ? demoJobs() : (await getJson("api/jobs")).jobs;
   } catch {
     if (u.last) {
-      $("#job-state").innerHTML = `<span class="st"><span class="spinner" aria-hidden="true"></span>панель перезапускается…</span>`;
+      $("#job-state").innerHTML = `<span class="st"><span class="spinner" aria-hidden="true"></span>панель перезапускается...</span>`;
     }
     setTimeout(pollUpdate, 2000);
     return;
@@ -563,16 +571,16 @@ async function pollUpdate() {
   $("#job-title").textContent = "Обновление iof и панели";
   const reached = u.target && svc.info.revision === u.target.revision;
   $("#job-state").innerHTML = badge(reached ? "good" : "crit", reached ? "готово" : "цель не подтверждена");
-  // Полный вывод — из /var/log/iof-update.log: задача успела показать только начало
+  // Полный вывод - из /var/log/iof-update.log: задача успела показать только начало
   const ul = svc.info.update_log;
   $("#job-log").textContent = ul && ul.at > u.started - 60
     ? ["$ iof update --release", ...ul.lines].join("\n")
-    : [...(u.last ? u.last.log : ["$ iof update --release"]), "… панель перезапущена"].join("\n");
+    : [...(u.last ? u.last.log : ["$ iof update --release"]), "... панель перезапущена"].join("\n");
   jobResult(reached ? "good" : "crit", !reached
     ? `${icon("crit")}<div>Панель доступна, но установка выбранного релиза ${esc(u.target?.tag || "")} не подтверждена. Проверь журнал обновления.</div>`
     : to === u.from
       ? `${icon("good")}<div>Версия ${fmtVersion(to)} уже установлена.</div>`
-      : `${icon("good")}<div>Обновлено: ${fmtVersion(u.from)} → ${fmtVersion(to)}.
+      : `${icon("good")}<div>Обновлено: ${fmtVersion(u.from)} ${panelIcon("ArrowRight", "ui-arrow")} ${fmtVersion(to)}.
           <a href="${location.pathname}${location.search}">Перезагрузи страницу</a>, чтобы панель открылась в новой версии.</div>`);
   checkUpdates();
 }

@@ -44,17 +44,110 @@ class PanelAppearance(unittest.TestCase):
         self.assertTrue((web.STATIC_DIR / "logo-panel.svg").is_file())
 
     def test_branding_on_all_pages(self):
-        footer = ('<footer class="foot">Island of Freedom · by mEldevlp - '
-                  '<a href="https://github.com/mEldevlp">https://github.com/mEldevlp</a></footer>')
         for path in web.STATIC_DIR.glob("*.html"):
             with self.subTest(page=path.name):
                 text = path.read_text(encoding="utf-8")
                 asset = "/status/assets/" if path.name == "status.html" else ""
                 self.assertIn(f'<img class="logo" src="{asset}logo-panel.svg"', text)
-                self.assertIn(footer, text)
+                self.assertNotIn("mEldevlp", text)
+                self.assertNotIn('<footer class="foot">', text)
+                self.assertNotIn('data-set-theme', text)
+                self.assertIn('data-theme="dark"', text)
                 self.assertNotIn('<svg class="logo"', text)
+                if path.name not in ("login.html", "status.html"):
+                    for name in ("hy2", "amnezia", "tg"):
+                        self.assertIn(f'src="{name}-dark-logo.svg"', text)
         for name in ("hy2.html", "bot.html"):
             self.assertNotIn("Команды на сервере", (web.STATIC_DIR / name).read_text(encoding="utf-8"))
+
+    def test_dark_palette_and_transparent_logo(self):
+        css = (web.STATIC_DIR / "app.css").read_text(encoding="utf-8")
+        self.assertNotIn('data-theme="light"', css)
+        self.assertNotIn("prefers-color-scheme", css)
+        logo = (web.STATIC_DIR / "logo-panel.svg").read_text(encoding="utf-8")
+        self.assertNotIn('<rect width="1254" height="1254"', logo)
+        for name in ("hy2", "amnezia", "tg"):
+            svg = (web.STATIC_DIR / f"{name}-dark-logo.svg").read_text(encoding="utf-8")
+            self.assertIn('fill="#b5bcc5"', svg)
+            self.assertNotIn("<script", svg)
+
+    def test_loading_regions_match_data_containers(self):
+        regions = {"index.html": ("summary", "network 5"), "hy2.html": ("protocols 4", "groups 3"),
+                   "awg.html": ("protocols 4", "groups 3"), "operations.html": ("operations 3",),
+                   "relays.html": ("routes 3",), "node.html": ("services 2", "kv 7")}
+        for name, shapes in regions.items():
+            text = (web.STATIC_DIR / name).read_text(encoding="utf-8")
+            for shape in shapes:
+                with self.subTest(page=name, shape=shape):
+                    self.assertIn(f'data-skeleton="{shape}"', text)
+
+
+class PanelRedesignActions(unittest.TestCase):
+    rows = [("main", "192.0.2.1", "local", "Main"),
+            ("nl", "192.0.2.2", "root@192.0.2.2", "NL"),
+            ("de", "192.0.2.3", "root@192.0.2.3", "DE"),
+            ("fr", "192.0.2.4", "root@192.0.2.4", "FR")]
+
+    def test_check_uses_only_exact_remote_names(self):
+        title, steps = web.panel_check_steps("/bin/iof", {"nodes": ["nl", "de"]}, self.rows)
+        self.assertIn("выбранных", title)
+        self.assertEqual(steps[0][1], ["/bin/iof", "-n", "nl,de", "check"])
+        self.assertEqual(steps[0][3], (1,))
+        for names in (None, [], "nl", ["all"], ["main"], ["@controller"], ["n*"], ["nl", "nl"], ["nl", 1], ["nl;id"]):
+            with self.subTest(names=names), self.assertRaises(ValueError):
+                web.panel_check_steps("iof", {"nodes": names}, self.rows)
+
+    def test_relay_actions_and_validation(self):
+        body = {"action": "add", "node": "de", "via": "nl"}
+        _, steps = web.panel_relay_steps("iof", body, self.rows, [], None)
+        self.assertEqual(steps[0][1], ["iof", "relay", "add", "de", "nl"])
+        existing = [{"node": "de", "via": "nl"}]
+        with self.assertRaises(ValueError):
+            web.panel_relay_steps("iof", body, self.rows, existing, None)
+        _, steps = web.panel_relay_steps("iof", {**body, "action": "del"}, self.rows, existing, None)
+        self.assertEqual(steps[0][1], ["iof", "relay", "del", "de", "nl"])
+        bad = [{**body, "node": "main"}, {**body, "via": "de"}, {**body, "node": "all"},
+               {**body, "via": ["nl"]}, {**body, "action": "apply"}, {**body, "node": "de;id"}]
+        for value in bad:
+            with self.subTest(body=value), self.assertRaises(ValueError):
+                web.panel_relay_steps("iof", value, self.rows, [], None)
+        with self.assertRaises(ValueError):
+            web.panel_relay_steps("iof", body, self.rows, [], {"role": "source"})
+        with self.assertRaises(ValueError):
+            web.panel_relay_steps("iof", {**body, "action": "del"}, self.rows, [], None)
+
+    def test_relay_rejects_transitive_cycle(self):
+        existing = [{"node": "de", "via": "nl"}, {"node": "fr", "via": "de"}]
+        with self.assertRaises(ValueError):
+            web.panel_relay_steps("iof", {"action": "add", "node": "nl", "via": "fr"}, self.rows, existing, None)
+
+    def test_new_post_routes_keep_auth_and_csrf(self):
+        for route in ("/api/check", "/api/relays", "/api/node/note"):
+            with self.subTest(route=route):
+                handler = web.Handler.__new__(web.Handler)
+                handler.route = Mock(return_value=(route, {}))
+                handler.same_origin = Mock(return_value=False)
+                handler.authorized = Mock(return_value=False)
+                handler.auth_required = Mock()
+                handler.do_POST()
+                handler.authorized.assert_not_called()
+                handler.same_origin.return_value = True
+                handler.do_POST()
+                handler.auth_required.assert_called_once()
+
+    def test_partial_relay_failure_is_not_success(self):
+        done = Event()
+        jobs = web.Jobs(on_done=done.set)
+        jobs.start("Удаление ретранслятора", [("iof relay del", [sys.executable, "-c",
+                   "print('Внимание: на nl не удалось обновить правила, выполни потом iof relay apply')"], None)], "relay")
+        self.assertTrue(done.wait(10))
+        self.assertEqual(jobs.list()[0]["state"], "warn")
+
+    def test_new_static_pages_not_public(self):
+        for name in ("/relays.html", "/operations.html", "/workspaces.js"):
+            self.assertIn(name, web.STATIC_FILES)
+            self.assertNotIn(name, web.PUBLIC_FILES)
+            self.assertNotIn(name, web.STATUS_ROUTES)
 
 
 class PublicStatus(unittest.TestCase):
@@ -497,7 +590,7 @@ class AwgLinks(unittest.TestCase):
             jobs.run(job, [("iof awg add", [sys.executable, "-c", "import sys; print(sys.argv[1])", key], None)])
             self.assertEqual(job["state"], "ok")
             self.assertNotIn(key, str(job))
-            self.assertIn("vpn://••••••••", job["log"])
+            self.assertIn("vpn://********", job["log"])
 
     def test_job_validation(self):
         client = {"name": "family", "label": "Семья"}
@@ -542,6 +635,35 @@ cat root@*.trace
             self.assertNotIn("root@c", result.stdout)
 
 
+class NodeNotes(unittest.TestCase):
+    def test_persistence_permissions_and_clear(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "nodes.conf").write_text("nl | 192.0.2.2 | root@host | NL\n")
+            self.assertEqual(web.read_node_note(base, "nl"), "")
+            self.assertEqual(web.write_node_note(base, "nl", "Хостинг\r\nДо 31 декабря"), "Хостинг\nДо 31 декабря")
+            self.assertEqual(web.read_node_note(base, "nl"), "Хостинг\nДо 31 декабря")
+            self.assertEqual(web.node_note_path(base, "nl").stat().st_mode & 0o777, 0o600)
+            self.assertEqual(web.write_node_note(base, web.CONTROLLER_NAME, "Отдельный сервер"), "Отдельный сервер")
+            self.assertEqual(web.write_node_note(base, "nl", " \n"), "")
+            self.assertFalse(web.node_note_path(base, "nl").exists())
+
+    def test_invalid_requests_preserve_note(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "nodes.conf").write_text("main | 192.0.2.1 | local | Main\n")
+            web.write_node_note(base, "main", "Старая заметка")
+            for name, note in (("../main", "x"), ("main", None), ("main", "x" * 4001), ("main", "\u0000")):
+                with self.subTest(name=name), self.assertRaises(ValueError):
+                    web.write_node_note(base, name, note)
+            with self.assertRaises(LookupError):
+                web.write_node_note(base, web.CONTROLLER_NAME, "x")
+            (base / "migrate.conf").write_text("role=source\npeer=root@new\n")
+            with self.assertRaises(BlockingIOError):
+                web.write_node_note(base, "main", "x")
+            self.assertEqual(web.read_node_note(base, "main"), "Старая заметка")
+
+
 class RenameNode(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -558,6 +680,8 @@ class RenameNode(unittest.TestCase):
         self.write("awg/group/old-node.conf", "PrivateKey = секрет\n")
         self.write("awg/group/old-node.pub", "публичный ключ\n")
         self.write("hy2/group.txt", "hy2://secret@192.0.2.1:443/#old-node\n")
+        self.write("node-notes/old-node.txt", "Оплачен до 31 декабря")
+        self.write("node-notes.lock", "")
 
     def write(self, filename, text):
         path = self.base / filename
@@ -586,6 +710,8 @@ class RenameNode(unittest.TestCase):
         self.assertEqual((self.base / "awg/group/old_node.conf").read_text(), "PrivateKey = секрет\n")
         self.assertTrue((self.base / "awg/group/old_node.pub").exists())
         self.assertIn("#old-node", (self.base / "hy2/group.txt").read_text())
+        self.assertEqual(web.read_node_note(self.base, "renamed"), "Оплачен до 31 декабря")
+        self.assertEqual(web.read_node_note(self.base, "old-node"), "")
 
     def test_invalid_names_do_not_change_files(self):
         before = self.snapshot()

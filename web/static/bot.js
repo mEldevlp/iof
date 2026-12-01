@@ -1,6 +1,6 @@
 "use strict";
 
-// Страница «Телеграм бот»: выключатель и токен, настройки, админы и приглашения. Данные: GET api/bot
+// Страница "Телеграм бот": выключатель и токен, настройки, админы и приглашения. Данные: GET api/bot
 // (bot.json без хэшей приглашений, есть ли токен, сервер и состояние бота), изменения:
 // POST api/bot. Токен панель не отдаёт, код приглашения
 // приходит один раз в ответе на invite и живёт только в окне диалога
@@ -34,7 +34,7 @@ function fmtWhen(ts) {
   return today ? `сегодня в ${time}` : `${d.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" })} в ${time}`;
 }
 
-// С какого времени: «с 12:25» сегодня, иначе «с 10.11 12:25»
+// С какого времени: "с 12:25" сегодня, иначе "с 10.11 12:25"
 function fmtSince(ts) {
   const d = new Date(ts * 1000);
   const time = d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
@@ -43,10 +43,10 @@ function fmtSince(ts) {
 }
 
 function fmtDate(ts) {
-  return ts ? new Date(ts * 1000).toLocaleDateString("ru-RU") : "—";
+  return ts ? new Date(ts * 1000).toLocaleDateString("ru-RU") : "-";
 }
 
-// Сколько осталось до времени ts: «через 23 ч», «через 40 мин»
+// Сколько осталось до времени ts: "через 23 ч", "через 40 мин"
 function fmtLeft(ts, now) {
   const s = Math.max(0, ts - now);
   if (s >= 3600) return `через ${Math.floor(s / 3600)} ч`;
@@ -71,7 +71,7 @@ function tgName(name) {
 
 
 // Состояние бота: (уровень, заголовок, пояснение, крутится ли). Поток бота замечает изменение
-// bot.json за пару секунд, а выключение с настоящим Telegram — только после ответа на текущий
+// bot.json за пару секунд, а выключение с настоящим Telegram - только после ответа на текущий
 // опрос (до 50 с), поэтому промежуточные состояния показываются отдельно
 
 function stateView(d) {
@@ -84,10 +84,10 @@ function stateView(d) {
   if (t.state === "migrate") {
     return ["warn", "Не работает: идёт перенос", "Этот сервер принимает управление. Бот запустится сам после завершения переноса: иначе один токен опрашивали бы два сервера."];
   }
-  if (d.move?.running) return ["none", "Переносится…", esc(d.move.message), true];
+  if (d.move?.running) return ["none", "Переносится...", esc(d.move.message), true];
   if (!c.enabled && t.state !== "error") {
     if (["running", "conflict", "starting"].includes(t.state)) {
-      return ["none", "Выключается…", "Бот закончит текущий запрос к Telegram, это до 50 секунд", true];
+      return ["none", "Выключается...", "Бот закончит текущий запрос к Telegram, это до 50 секунд", true];
     }
     return ["none", "Выключен", d.token ? "Включи выключателем справа вверху." : "Сначала токен: создай бота у @BotFather и вставь токен ниже."];
   }
@@ -106,7 +106,7 @@ function stateView(d) {
     const text = String(t.error || "");
     return ["crit", title, `${esc(text.charAt(0).toUpperCase() + text.slice(1))}. Бот повторяет попытки сам.`];
   }
-  return ["none", "Запускается…", "Бот проверяет токен и ставит меню команд", true];
+  return ["none", "Запускается...", "Бот проверяет токен и ставит меню команд", true];
 }
 
 function renderState(d) {
@@ -129,7 +129,7 @@ function renderState(d) {
 
   $("#bot-enable").checked = !!c.enabled;
   $("#token-label").textContent = d.token ? "Новый токен от @BotFather" : "Токен от @BotFather";
-  $("#f-token").placeholder = d.token ? "сохранён; введи новый, чтобы заменить" : "123456789:AAF…";
+  $("#f-token").placeholder = d.token ? "сохранён; введи новый, чтобы заменить" : "123456789:AAF...";
   $("#token-hint").innerHTML = d.token
     ? "Панель проверяет новый токен запросом getMe с текущего сервера бота."
     : "Вставь токен от @BotFather. Сначала можно выбрать сервер, с которого доступен Telegram.";
@@ -174,7 +174,7 @@ function renderSettings(d) {
   quietChanged();
 }
 
-// «Сохранить» у тихих часов — только когда они включены и время отличается от сохранённого
+// "Сохранить" у тихих часов - только когда они включены и время отличается от сохранённого
 function quietChanged() {
   const q = bot.data && bot.data.config && bot.data.config.quiet;
   const on = $("#set-quiet").checked;
@@ -202,17 +202,17 @@ function renderAdmins(d) {
       <td data-label="Добавлен">${fmtDate(a.added)}</td>
       <td class="cell-act"><button class="btn small danger" type="button" data-del="${a.id}" data-lock>Удалить</button></td>
     </tr>`).join("")}</tbody></table>`
-    : `<p class="empty">Админов пока нет. Нажми «Добавить админа», выбери роль и передай код будущему админу:
+    : `<p class="empty">Админов пока нет. Нажми \"Добавить админа\", выбери роль и передай код будущему админу:
         он отправит его боту в личном чате и станет админом.</p>`;
   if (c.admins.length && !mains) {
     $("#admins").insertAdjacentHTML("beforeend", `<p class="note warn admins-note">${icon("warn")}<span>Главных админов нет: действия из бота запускать некому.
       Сделай главным кого-то из списка или пригласи нового.</span></p>`);
   }
 
-  $("#admins").querySelectorAll("[data-role]").forEach((s) => s.addEventListener("change", () => {
+  $("#admins").querySelectorAll("[data-role]").forEach((s) => s.addEventListener("change", async () => {
     const a = c.admins.find((x) => String(x.id) === s.dataset.role);
     if (a.role === "main" && s.value !== "main" && mains === 1
-        && !confirm(`${a.name || a.id} — последний главный админ. Без главных действия из бота запускать некому. Сменить роль?`)) {
+        && !await confirmOperation({title:"Смена роли администратора",target:String(a.name || a.id),description:"Это последний главный администратор. Без главных действия из бота запускать некому."})) {
       s.value = a.role;
       return;
     }
@@ -221,10 +221,10 @@ function renderAdmins(d) {
   $("#admins").querySelectorAll("[data-sound]").forEach((i) => i.addEventListener("change", () => {
     act({ action: "admin_set", id: Number(i.dataset.sound), sound: i.checked });
   }));
-  $("#admins").querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => {
+  $("#admins").querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", async () => {
     const a = c.admins.find((x) => String(x.id) === b.dataset.del);
     const last = a.role === "main" && mains === 1 ? " Это последний главный админ." : "";
-    if (confirm(`Удалить админа ${a.name || a.id}? Бот перестанет ему отвечать, вернуть его можно только новым приглашением.${last}`)) {
+    if (await confirmOperation({title:"Удаление администратора",target:String(a.name || a.id),destructive:true,description:`Бот перестанет отвечать, вернуть администратора можно только новым приглашением.${last}`})) {
       act({ action: "admin_del", id: a.id });
     }
   }));
@@ -234,16 +234,16 @@ function renderAdmins(d) {
   $("#invites-count").textContent = inv.length || "";
   $("#invites").innerHTML = inv.map((i) => `<li>
       <span class="tag">${ROLES[i.role] || i.role}</span>
-      <span class="invite-when">действует до ${fmtWhen(i.expires)} · ${fmtLeft(i.expires, d.now)}</span>
+      <span class="invite-when">действует до ${fmtWhen(i.expires)} / ${fmtLeft(i.expires, d.now)}</span>
       <code class="muted" title="Начало хэша кода: по нему приглашение отзывают">${esc(i.hash)}</code>
       <button class="btn small danger" type="button" data-revoke="${esc(i.hash)}" data-lock>Отозвать</button>
     </li>`).join("");
-  $("#invites").querySelectorAll("[data-revoke]").forEach((b) => b.addEventListener("click", () => {
-    if (confirm("Отозвать приглашение? Код перестанет действовать.")) act({ action: "invite_del", hash: b.dataset.revoke });
+  $("#invites").querySelectorAll("[data-revoke]").forEach((b) => b.addEventListener("click", async () => {
+    if (await confirmOperation({title:"Отзыв приглашения",target:b.dataset.revoke,destructive:true,description:"Код приглашения перестанет действовать."})) act({ action: "invite_del", hash: b.dataset.revoke });
   }));
 }
 
-// Уведомления: галочки типов у каждого админа. У обычного нет «новых админов». notify = null (ещё не
+// Уведомления: галочки типов у каждого админа. У обычного нет "новых админов". notify = null (ещё не
 // настраивали) значит то же, что ничего не отмечено. Перерисовка, только когда поменялись данные
 function renderNotify(d) {
   const c = d.config;
@@ -257,7 +257,7 @@ function renderNotify(d) {
   const hints = [];
   if (!admins.length) hints.push("Уведомления получают админы бота: сначала добавь админа.");
   else if (!anyone) hints.push("Пока никому ничего не приходит: отметь типы. Новому админу ничего не отмечено.");
-  else hints.push("Каждый админ получает отмеченные типы в личный чат с ботом. В тихие часы — без звука, кроме тех, у кого «со звуком».");
+  else hints.push("Каждый админ получает отмеченные типы в личный чат с ботом. В тихие часы - без звука, кроме тех, у кого \"со звуком\".");
   if (!c.enabled || !d.token) hints.push("Бот выключен: без него узлы и аудит уходят в <code>TG_CHAT</code> из <code>/root/iof/iof.env</code>, если он задан, остальное не уходит.");
   $("#notify-hint").innerHTML = hints.join(" ");
   $("#notify").innerHTML = admins.length ? `<table class="admins notify">
@@ -267,7 +267,7 @@ function renderNotify(d) {
       ${NOTIFY.map(([k, title]) => `<td data-label="${esc(title)}">${allowed(a, k)
         ? `<input type="checkbox" data-notify="${a.id}" value="${k}" data-lock${(a.notify || []).includes(k) ? " checked" : ""}
             aria-label="${esc(title)}: ${esc(a.name || a.id)}">`
-        : '<span class="muted" title="Только главным админам">—</span>'}</td>`).join("")}
+        : '<span class="muted" title="Только главным админам">-</span>'}</td>`).join("")}
     </tr>`).join("")}</tbody></table>` : "";
   $("#notify").querySelectorAll("[data-notify]").forEach((i) => i.addEventListener("change", () => {
     const id = i.dataset.notify;
@@ -339,7 +339,7 @@ async function load(replace = false) {
   }
 }
 
-// Изменение: iof bot на сервере, в ответе свежее состояние страницы. Ошибка — в плашке над карточками,
+// Изменение: iof bot на сервере, в ответе свежее состояние страницы. Ошибка - в плашке над карточками,
 // а выключатели и выбор возвращаются к сохранённому
 const BOT_RESULTS = {
   token: "#bot-state, #bot-kv",
@@ -391,7 +391,7 @@ async function saveToken(e) {
   const token = $("#f-token").value.trim();
   showErrors({});
   if (!TOKEN_RE.test(token)) {
-    showErrors({ "#f-token": token ? "это не токен: он выглядит как 123456789:AAF…" : "вставь токен от @BotFather" });
+    showErrors({ "#f-token": token ? "это не токен: он выглядит как 123456789:AAF..." : "вставь токен от @BotFather" });
     return;
   }
   const res = await act({ action: "token", token });
@@ -402,21 +402,21 @@ async function saveToken(e) {
   }
 }
 
-function deleteToken() {
-  if (confirm("Удалить токен? Бот выключится и перестанет отвечать. Админы и настройки сохранятся.")) {
+async function deleteToken() {
+  if (await confirmOperation({title:"Удаление токена",target:"Телеграм-бот",destructive:true,description:"Бот выключится и перестанет отвечать. Администраторы и настройки сохранятся."})) {
     act({ action: "token", delete: true });
   }
 }
 
 
-// Приглашение: роль → код в том же окне. Код живёт только в окне: закрыл — его больше нигде нет
+// Приглашение: сначала роль, затем код в том же окне. Код живёт только в окне: закрыл - его больше нигде нет
 
 function openInvite() {
   const d = bot.data, running = d.thread && d.thread.state === "running" && d.config.enabled;
   $("#invite-title").textContent = "Добавить админа";
   $("#invite-body").innerHTML = `
     <p>Админ добавляется приглашением: панель покажет одноразовый код, ты передашь его будущему админу,
-      он отправит код боту — и станет админом.</p>
+      он отправит код боту - и станет админом.</p>
     <div class="seg" role="radiogroup" aria-label="Роль">
       <label><input type="radio" name="role" value="main"><span>Главный</span></label>
       <label><input type="radio" name="role" value="regular" checked><span>Обычный</span></label>
@@ -455,8 +455,8 @@ async function createInvite() {
     ${inv.link ? `<div class="dialog-field"><span>Ссылка</span>
       <div class="cmd"><pre class="code">${esc(inv.link)}</pre><button class="btn small" type="button" data-copy="link">Копировать</button></div>
     </div>` : ""}
-    <p>Будущий админ отправляет этот код боту <b>${esc(name)}</b> в личном чате${inv.link ? " — или открывает ссылку, и Telegram сам отправит код по кнопке «Старт»" : ""}.</p>
-    <p class="hint">Закроешь окно — код больше не увидишь. Не успел передать — отзови приглашение и создай новое.</p>`;
+    <p>Будущий админ отправляет этот код боту <b>${esc(name)}</b> в личном чате${inv.link ? " - или открывает ссылку, и Telegram сам отправит код по кнопке \"Старт\"" : ""}.</p>
+    <p class="hint">Закроешь окно - код больше не увидишь. Не успел передать - отзови приглашение и создай новое.</p>`;
   $("#invite-body").querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
     const text = b.dataset.copy === "code" ? inv.code : inv.link;
     toast(await copyText(text) ? (b.dataset.copy === "code" ? "Код скопирован" : "Ссылка скопирована") : "Не удалось скопировать");
@@ -464,7 +464,7 @@ async function createInvite() {
 }
 
 
-// Демо: ?demo — бот работает, ?demo=notoken, =off, =409, =neterr, =nomodule, =migrate
+// Демо: ?demo - бот работает, ?demo=notoken, =off, =409, =neterr, =nomodule, =migrate
 
 const DEMO_KIND = new URLSearchParams(location.search).get("demo") || "";
 let demoState = null;
@@ -526,14 +526,14 @@ async function demoPost(b) {
   let message = "Готово", invite = null;
   if (b.action === "move") {
     s.server = s.servers.find((server) => server.name === b.server);
-    s.move = { running: false, error: false, message: `Сервер бота изменён на «${s.server.title}»` };
+    s.move = { running: false, error: false, message: `Сервер бота изменён на \"${s.server.title}\"` };
   } else if (b.action === "token" && b.delete) {
     Object.assign(s, { token: false });
     Object.assign(c, { enabled: false, username: "" });
     Object.assign(s.thread || {}, { state: "off", error: "выключен", username: "" });
     message = "Токен удалён, бот выключен";
   } else if (b.action === "token") {
-    if (/^0:/.test(b.token)) fail("Telegram не принял токен (401 Unauthorized): проверь его у @BotFather, /mybots → API Token");
+    if (/^0:/.test(b.token)) fail("Telegram не принял токен (401 Unauthorized): проверь его у @BotFather, /mybots, затем API Token");
     Object.assign(s, { token: true });
     c.username = "island_of_freedom_bot";
     if (s.thread) Object.assign(s.thread, { username: c.username, ...(c.enabled ? { state: "running", error: null, since: now } : {}) });
@@ -542,7 +542,7 @@ async function demoPost(b) {
     if (b.on && !s.token) fail("сначала токен бота: sudo iof bot token (токен даёт @BotFather)");
     c.enabled = b.on;
     message = b.on ? `Бот включён: @${c.username}, работает внутри панели iof-web` : "Бот выключен";
-    // Поток бота замечает изменение не сразу: страница покажет «включается…» или «выключается…»
+    // Поток бота замечает изменение не сразу: страница покажет "включается..." или "выключается..."
     if (s.thread && !["conflict", "error", "migrate"].includes(s.thread.state)) {
       setTimeout(() => Object.assign(s.thread, c.enabled ? { state: "running", error: null, since: Date.now() / 1000 } : { state: "off", error: "выключен" }), 2500);
     }
@@ -554,7 +554,7 @@ async function demoPost(b) {
       const [from, to] = b.value.split("-");
       if (from === to) fail("у тихих часов начало и конец совпадают");
       c.quiet = { from, to };
-      message = `Тихие часы: ${from}–${to}, время сервера`;
+      message = `Тихие часы: ${from}-${to}, время сервера`;
     }
   } else if (b.action === "set") {
     const key = b.key === "links" ? "hy2_links" : "actions";
@@ -571,11 +571,11 @@ async function demoPost(b) {
     message = "Приглашение создано";
   } else if (b.action === "invite_del") {
     c.invites = c.invites.filter((i) => !i.hash.startsWith(b.hash));
-    message = `Приглашение ${b.hash}… отозвано`;
+    message = `Приглашение ${b.hash}... отозвано`;
   } else if (b.action === "admin_set" && b.notify) {
     const a = admin();
     a.notify = NOTIFY.map(([k]) => k).filter((k) => b.notify.includes(k) && (a.role === "main" || !NOTIFY_MAIN.includes(k)));
-    message = `Админ ${a.id}: уведомления — ${a.notify.length ? NOTIFY.filter(([k]) => a.notify.includes(k)).map(([, t]) => t.toLowerCase()).join(", ") : "нет"}`;
+    message = `Админ ${a.id}: уведомления - ${a.notify.length ? NOTIFY.filter(([k]) => a.notify.includes(k)).map(([, t]) => t.toLowerCase()).join(", ") : "нет"}`;
   } else if (b.action === "admin_set") {
     const a = admin();
     if (b.role) {

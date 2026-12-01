@@ -1,8 +1,8 @@
 "use strict";
 
-// Страница «Добавить сервер». Справка для формы: GET api/nodes/add-info,
+// Страница "Добавить сервер". Справка для формы: GET api/nodes/add-info,
 // Добавление и установка VPN: POST api/nodes, ход: GET api/jobs.
-// Поля входа на сервер и карточка задачи общие со страницей «Перенос», они в common.js
+// Поля входа на сервер и карточка задачи общие со страницей "Перенос", они в common.js
 
 const NAME_RE = /^[A-Za-z0-9._-]{1,40}$/;
 const add = { info: null, nameTouched: false, request: null };
@@ -41,7 +41,7 @@ function renderJob(job) {
   const added = job.log.some((l) => /^\$ iof (hy2|awg) install /.test(l));
   const reason = failReason(job.log);
   jobResult(lvl, {
-    ok: `${icon("good")}<div>Сервер добавлен. <a href="${node}">Открыть узел</a> · <a href="./${demo}">Обзор</a></div>`,
+    ok: `${icon("good")}<div>Сервер добавлен. <a href="${node}">Открыть узел</a> / <a href="./${demo}">Обзор</a></div>`,
     warn: `${icon("warn")}<div>Сервер добавлен. Подробности об ошибках в логе. <a href="${node}">Открыть узел</a></div>`,
     error: added
       ? `${icon("crit")}<div>Сервер добавлен. Установка VPN прервалась. <a href="${node}">Открыть узел</a></div>`
@@ -123,7 +123,7 @@ async function submit(e) {
   try {
     const id = DEMO ? demoStart(data) : (await postJson("api/nodes", data)).job;
     clearSecrets();
-    $("#job").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("#job").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
     job.start(id);
   } catch (err) {
     formError(err.message);

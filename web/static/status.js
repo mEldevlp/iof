@@ -43,8 +43,8 @@ function dayDetails(day) {
   const elapsed = Math.min(86400, Math.floor(Date.now() / 1000) - day.date);
   const missing = Math.max(0, elapsed - day.up_seconds - day.down_seconds);
   return `<div class="status-date"><strong>${esc(date)}</strong>${badge(...statuses[day.state])}</div>
-    <p>${day.up} успешных проверок · ${day.down} со сбоем · ${day.unknown} без данных</p>
-    <p>${measuredTime(day.up_seconds)} работы · ${measuredTime(day.down_seconds)} сбоя${missing ? ` · Нет данных (${measuredTime(missing)})` : ""}</p>`;
+    <p>${day.up} успешных проверок / ${day.down} со сбоем / ${day.unknown} без данных</p>
+    <p>${measuredTime(day.up_seconds)} работы / ${measuredTime(day.down_seconds)} сбоя${missing ? ` / Нет данных (${measuredTime(missing)})` : ""}</p>`;
 }
 
 function renderNode(node, index) {
@@ -53,7 +53,7 @@ function renderNode(node, index) {
   const grid = days.map((day) => {
     const [level, label] = statuses[day.state];
     const active = day === selected;
-    const accessibleLabel = esc(`${dayLabel.format(day.date * 1000)} · ${label}`);
+    const accessibleLabel = esc(`${dayLabel.format(day.date * 1000)} / ${label}`);
     return `<button class="status-day ${level}" type="button" data-date="${day.date}" tabindex="${active ? 0 : -1}"
       aria-label="${accessibleLabel}" title="${accessibleLabel}" aria-pressed="${active}" aria-controls="status-day-${index}"></button>`;
   }).join("");
@@ -61,7 +61,7 @@ function renderNode(node, index) {
   return `<article class="status-node" data-node="${esc(node.name)}">
     <div class="status-node-head"><h3>${esc(node.name)}</h3>${badge(...statuses[node.state])}
       ${node.maintenance ? badge("warn", "Техработы") : ""}</div>
-    <div class="status-days" role="group" aria-label="Дневная история · ${esc(node.name)}">${grid}</div>
+    <div class="status-days" role="group" aria-label="Дневная история / ${esc(node.name)}">${grid}</div>
     <div class="status-scale">
       <span>${esc(shortDay.format(days[0].date * 1000))}</span>
       <span>Доступность <strong>${esc(availability)}</strong></span>
@@ -105,7 +105,7 @@ function renderStatus(data, failed = false) {
   }
 
   $("#status-events").innerHTML = data.events.length ? `<ul class="status-events">${data.events.map((event) =>
-    `<li>${badge(...eventLabels[event.kind])}<span class="status-event-meta">${esc(event.name)} · ${statusTime(event.at)}</span></li>`
+    `<li>${badge(...eventLabels[event.kind])}<span class="status-event-meta">${esc(event.name)} / ${statusTime(event.at)}</span></li>`
   ).join("")}</ul>` : '<p class="status-empty">Событий пока нет.</p>';
 }
 
@@ -116,6 +116,7 @@ let loadFailed = false;
 async function refreshStatus() {
   if (loading) return;
   loading = true;
+  const finish = !snapshot && !loadFailed ? skeletonRegions() : null;
   try {
     const response = await fetch("/status/data.json", { credentials: "omit", cache: "no-store" });
     if (!response.ok) throw new Error("Статус недоступен");
@@ -131,6 +132,7 @@ async function refreshStatus() {
     if (!loadFailed) renderStatus({ ...data, state: "unknown", nodes }, true);
     loadFailed = true;
   } finally {
+    finish?.();
     loading = false;
   }
 }

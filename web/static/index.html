@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,62 +12,62 @@
 </head>
 <body>
   <div class="shell">
-    <aside id="sidebar" class="sidebar">
+    <aside id="sidebar" class="sidebar" aria-label="Основная навигация">
       <a class="brand" href="./">
-        <img class="logo" src="logo-panel.svg" alt="" width="32" height="32">
-        <span><b>Island of Freedom</b><small>VPN-узлы: Hysteria2 и AWG</small></span>
+        <img class="logo" src="logo-panel.svg" alt="" width="36" height="36">
+        <span>Остров Свободы<small>Управление сетью</small></span>
       </a>
       <nav class="nav" aria-label="Разделы">
-        <p class="nav-label">Мониторинг</p>
+        <p class="nav-label">Инфраструктура</p>
         <a href="./" aria-current="page">
-          <svg class="nav-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>
-          <span>Обзор</span>
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg>
+          <span>Сеть</span>
         </a>
         <a href="hy2.html">
-          <span class="nav-logo nav-logo-hy2" aria-hidden="true"></span>
+          <img class="nav-logo" src="hy2-dark-logo.svg" alt="" width="18" height="18">
           <span>Hysteria2</span>
         </a>
         <a href="awg.html">
-          <span class="nav-logo nav-logo-amnezia" aria-hidden="true"></span>
+          <img class="nav-logo" src="amnezia-dark-logo.svg" alt="" width="18" height="18">
           <span>AmneziaWG</span>
         </a>
+        <a href="relays.html">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h8.5a1 1 0 010 7h-11a1 1 0 000 7H15" /><circle cx="18" cy="19" r="3" /><circle cx="6" cy="5" r="3" /></svg>
+          <span>Ретрансляторы</span>
+        </a>
         <a href="security.html">
-          <svg class="nav-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6 2.2v4.5c0 3.7-2.4 6.6-6 8.3-3.6-1.7-6-4.6-6-8.3V4.7zM7.4 10l1.9 1.9 3.4-3.7"/></svg>
-          <span>Безопасность</span>
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h8" /><path d="M13 12h8" /><path d="M13 19h8" /><path d="m3 17 2 2 4-4" /><path d="m3 7 2 2 4-4" /></svg>
+          <span>Диагностика</span>
         </a>
         <p class="nav-label">Управление</p>
-        <a href="add.html">
-          <svg class="nav-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="15" height="5.5" rx="1.5"/><path d="M9.5 11.5H4A1.5 1.5 0 0 0 2.5 13v1.5A1.5 1.5 0 0 0 4 16h5.5M15 11v6M12 14h6M5.5 5.75h.01"/></svg>
-          <span>Добавить сервер</span>
-        </a>
-        <a href="migrate.html">
-          <svg class="nav-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h13M13 4l3 3-3 3M17 13H4M7 10l-3 3 3 3"/></svg>
-          <span>Перенос</span>
-          <span id="nav-migrate" class="nav-badge" hidden></span>
-        </a>
-        <a href="bot.html">
-          <span class="nav-logo nav-logo-tg" aria-hidden="true"></span>
-          <span>Телеграм бот</span>
+        <a href="operations.html">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></svg>
+          <span>Операции</span>
         </a>
         <a href="service.html">
-          <svg class="nav-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.6 3.3a4 4 0 0 0-5 5.1l-4.3 4.3a1.6 1.6 0 0 0 2.3 2.3l4.3-4.3a4 4 0 0 0 5.1-5l-2.4 2.4-2.1-.3-.3-2.1z"/></svg>
-          <span>Сервис</span>
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></svg>
+          <span>Обслуживание</span>
+        </a>
+        <a href="bot.html">
+          <img class="nav-logo" src="tg-dark-logo.svg" alt="" width="18" height="18">
+          <span>Телеграм-бот</span>
+        </a>
+        <a href="migrate.html">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6a9 9 0 0 0-9 9V3" /><circle cx="18" cy="6" r="3" /><circle cx="6" cy="18" r="3" /></svg>
+          <span>Перенос управления</span>
+          <span id="nav-migrate" class="nav-badge" hidden></span>
         </a>
         <a href="settings.html">
-          <svg class="nav-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14M7 3v4M13 8v4M8 13v4"/></svg>
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 17H5" /><path d="M19 7h-9" /><circle cx="17" cy="17" r="3" /><circle cx="7" cy="7" r="3" /></svg>
           <span>Настройки</span>
         </a>
       </nav>
       <div class="side-foot">
-        <p id="demo-chip" class="demo-chip" hidden>Демо-режим: данные выдуманы, сервер не нужен</p>
-        <div class="theme-row">
-          <span id="theme-label">Тема</span>
-          <div class="theme" role="group" aria-labelledby="theme-label">
-            <button type="button" data-set-theme="auto" title="Как в системе" aria-label="Как в системе"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.75"/><path class="fill" d="M8 2.25a5.75 5.75 0 0 1 0 11.5z"/></svg></button>
-            <button type="button" data-set-theme="light" title="Светлая" aria-label="Светлая"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.75"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06"/></svg></button>
-            <button type="button" data-set-theme="dark" title="Тёмная" aria-label="Тёмная"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.75 5.75 0 0 1 6.4 2.5a5.75 5.75 0 1 0 7.1 7.1z"/></svg></button>
-          </div>
+        <div class="p-controllerMini">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2" ry="2" /><rect width="20" height="8" x="2" y="14" rx="2" ry="2" /><line x1="6" x2="6.01" y1="6" y2="6" /><line x1="6" x2="6.01" y1="18" y2="18" /></svg>
+          <div><strong id="shell-controller-name">Управляющий сервер</strong><span id="shell-controller-detail">Управление сетью</span></div>
         </div>
+        <p id="demo-chip" class="demo-chip" hidden>Демонстрационные данные</p>
       </div>
     </aside>
 
@@ -77,11 +77,11 @@
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         </button>
         <div class="page-title">
-          <h1>Обзор</h1>
-          <p>Состояние узлов, протоколов и ретрансляторов</p>
+          <h1>Сеть</h1>
+          <p>Состояние узлов и действия, которые требуют вашего внимания</p>
         </div>
         <div class="controls">
-          <span id="stamp" class="stamp" aria-live="polite">Загрузка…</span>
+          <span id="stamp" class="stamp" aria-live="polite">Загрузка...</span>
           <label class="select">
             <span class="sr-only">Автообновление</span>
             <select id="auto">
@@ -140,56 +140,30 @@
           <div id="job-result"></div>
           <pre id="job-log" class="log" aria-live="polite"></pre>
         </section>
-        <div id="overview-content">
-        <section id="kpis" data-skeleton="kpis" class="kpis" aria-label="Сводка"></section>
-
-        <section class="card">
-          <div class="card-head">
-            <h2>Узлы <span id="nodes-count" class="count"></span></h2>
-            <div class="filters">
-              <input id="q" type="search" placeholder="Поиск: имя, подпись, адрес" aria-label="Поиск узлов">
-              <label class="check"><input id="onlybad" type="checkbox"> только с проблемами</label>
+        <div id="overview-content" class="p-stack">
+          <section id="kpis" data-skeleton="summary" class="p-summaryStrip" aria-label="Сводка"></section>
+          <section id="attention" aria-labelledby="attention-title" hidden>
+            <div class="p-sectionHead"><h2 id="attention-title">Требуют внимания <span id="attention-count"></span></h2><button id="show-issues" class="p-textButton" type="button">Показать в списке <svg class="ui-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></button></div>
+            <div id="incidents" class="p-incidentGrid"></div>
+          </section>
+          <section class="p-card">
+            <div class="p-cardHead"><div><h2>Серверы <span id="nodes-count" class="p-count"></span></h2><p id="controller-description">Клиенты подключаются к VPN-узлам напрямую</p></div><span id="snapshot" class="p-muted"></span></div>
+            <div class="p-tableToolbar">
+              <div id="node-filters" class="p-filters" role="group" aria-label="Фильтр серверов"><button type="button" data-filter="all" aria-pressed="true">Все</button><button type="button" data-filter="vpn" aria-pressed="false">VPN-узлы</button><button type="button" data-filter="issues" aria-pressed="false">С проблемами</button></div>
+              <label class="p-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="q" type="search" placeholder="Имя, страна или адрес" aria-label="Поиск серверов"></label>
+              <select id="node-sort" class="p-sort" aria-label="Порядок серверов"><option value="default">По списку</option><option value="issues">Сначала проблемы</option><option value="name">По имени</option></select>
             </div>
-          </div>
-          <div class="table-wrap" data-skeleton="nodes 3">
-            <table class="nodes">
-              <thead>
-                <tr>
-                  <th>Узел</th>
-                  <th>Адрес</th>
-                  <th>Hysteria2</th>
-                  <th>AmneziaWG</th>
-                  <th class="col-meter">ЦП</th>
-                  <th class="col-meter">Память</th>
-                  <th class="col-meter">Диск</th>
-                  <th>Работает</th>
-                  <th class="num">Отклик</th>
-                </tr>
-              </thead>
-              <tbody id="nodes"></tbody>
-            </table>
-          </div>
-          <p id="nodes-empty" class="empty" hidden></p>
-        </section>
+            <div id="selection" class="p-selectionBar" hidden><span id="selection-count"></span><button id="check-selected" class="btn" type="button">Проверить выбранные</button><button id="clear-selection" class="p-textButton" type="button">Снять выбор</button></div>
+            <div class="p-tableWrap" data-skeleton="network 5">
+              <table class="p-nodeTable"><thead><tr><th class="p-pickCol"><input id="pick-all" type="checkbox" aria-label="Выбрать все видимые VPN-узлы"></th><th>Сервер</th><th>Состояние</th><th>VPN-службы</th><th class="p-resourceCol">ЦП / ОЗУ / Диск</th><th class="p-responseCol">Опрос SSH</th></tr></thead><tbody id="nodes"></tbody></table>
+            </div>
+            <div id="nodes-empty" class="p-empty" hidden><h3>Серверы не найдены</h3><p>Измените запрос или фильтр.</p><button id="reset-search" class="p-textButton" type="button">Сбросить поиск</button></div>
+            <div class="p-tableFoot"><span id="shown-count"></span><span>Опрос SSH - не пинг VPN-клиента</span></div>
+          </section>
+          <div class="p-bottomGrid"><section class="p-card"><div class="p-cardHead"><h2>Последние операции</h2><a id="operations-link" class="p-textButton" href="operations.html">Все операции <svg class="ui-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a></div><div id="recent-jobs" data-skeleton="operations 2" class="p-compactList"></div></section><section id="controller-note" data-skeleton="note" class="p-controllerNote"></section></div>
+        </div>
 
-        <div class="grid3">
-          <section class="card">
-            <div class="card-head"><h2>Ретрансляторы <span id="relays-count" class="count"></span></h2></div>
-            <div id="relays" data-skeleton="list 2" class="list"></div>
-          </section>
-          <section class="card">
-            <div class="card-head"><h2>Группы Hysteria2 <span id="hy2-count" class="count"></span></h2></div>
-            <div id="hy2" data-skeleton="list 2" class="list"></div>
-          </section>
-          <section class="card">
-            <div class="card-head"><h2>Клиенты AmneziaWG <span id="awg-count" class="count"></span></h2></div>
-            <div id="awg" data-skeleton="list 2" class="list"></div>
-          </section>
-        </div>
-        </div>
       </main>
-
-      <footer class="foot">Island of Freedom · by mEldevlp - <a href="https://github.com/mEldevlp">https://github.com/mEldevlp</a></footer>
     </div>
   </div>
 </body>

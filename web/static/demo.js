@@ -38,7 +38,7 @@ const demoState = {
         "$ iof hy2 install node-4", "Установлено: 1", "  node-4 (v2.13.0)", "Готово. Ссылки: sudo iof hy2 list"],
     },
     {
-      id: "demo-2", kind: "hy2", title: "Создание группы «Family»", state: "warn",
+      id: "demo-2", kind: "hy2", title: "Создание группы \"Family\"", state: "warn",
       started: Date.now() / 1000 - 3600, finished: Date.now() / 1000 - 3590,
       log: ["$ iof hy2 add Family", "Создаю на узлах: 6", "Подпись: Family", "Файл:    /root/iof/hy2/Family.txt",
         "Не выдали ссылку (3):", "  node-3               нет связи по SSH", "  node-4               нет связи по SSH",
@@ -137,7 +137,7 @@ function demoAwgJob(body) {
   if (action === "add") {
     const client = demoState.awgClients.find((c) => c.label === label);
     const login = client?.name || `demo_${demoState.jobs.length}_${Date.now()}`;
-    return demoRunJob("awg", `Клиент «${label}»`, [`$ iof awg add ${label}`, `Клиент: ${login}`], "ok", () => {
+    return demoRunJob("awg", `Клиент \"${label}\"`, [`$ iof awg add ${label}`, `Клиент: ${login}`], "ok", () => {
       const configs = demoNodes().filter((n) => n.awg?.state === "running").map((n) => n.title.replaceAll(" ", "_"));
       if (client) client.configs = [...new Set([...client.configs, ...configs])];
       else demoState.awgClients.push({ name: login, label, configs, created: new Date().toISOString().slice(0, 19).replace("T", " ") });
@@ -236,7 +236,7 @@ function demoSchedule(task, at) {
     const job = demoCronJobs.find((j) => j.kind === kind);
     const match = /^(\d+) (\d+) \* \* \*$/.exec(job?.schedule || "");
     const time = match ? `${match[2].padStart(2, "0")}:${match[1].padStart(2, "0")}` : "";
-    return [kind, { time, installed: !!job, error: job && !time ? "Это задание можно изменить в разделе «Задачи панели»." : "" }];
+    return [kind, { time, installed: !!job, error: job && !time ? "Это задание можно изменить в разделе \"Задачи панели\"." : "" }];
   }));
   return { jobs: [...demoCronJobs], schedules, zone: "UTC", error: "", users: ["root", "admin", "nobody"],
     sources: [{ path: "/etc/crontab", type: "system" }] };
@@ -353,15 +353,15 @@ function demoHy2Job(body) {
     const name = body.label.replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 32) || "user_3f2a9c1b";
     const old = demoState.groups.find((g) => g.name === name);
     const hop = typeof body.hop === "boolean" ? body.hop : !!(old && old.hop);
-    const title = typeof body.hop === "boolean" ? `Список портов в ссылках: ${hop ? "включение" : "выключение"}, группа «${body.label}»`
-      : `${old ? "Пересборка группы" : "Создание группы"} «${body.label}»`;
+    const title = typeof body.hop === "boolean" ? `Список портов в ссылках: ${hop ? "включение" : "выключение"}, группа \"${body.label}\"`
+      : `${old ? "Пересборка группы" : "Создание группы"} \"${body.label}\"`;
     const hopLines = hop ? ["", "Смена портов в ссылках группы включена, со списком портов ссылок: 1.",
       "Такие ссылки импортируют Hiddify с версии 5.5.5 и официальный клиент Hysteria2, а v2rayN",
-      `и Hiddify старше — нет. Вернуть обычные ссылки: sudo iof hy2 add "${body.label}" --no-hop`] : [];
+      `и Hiddify старше - нет. Вернуть обычные ссылки: sudo iof hy2 add "${body.label}" --no-hop`] : [];
     return demoRunJob("hy2", title, [
       `$ iof hy2 add ${body.label}${typeof body.hop === "boolean" ? (hop ? " --hop" : " --no-hop") : ""}`, "Создаю на узлах: 6", "",
       `Подпись: ${body.label}`, `Файл:    /root/iof/hy2/${name}.txt`, "",
-      ...DEMO_LINK_NODES.slice(0, 5).map(([h, p, n]) => `hy2://••••••••@${h}:${hop && n === "Node 2" ? `${p},10000-19999` : p}/?sni=bing.com&insecure=1#${encodeURIComponent(`${body.label} | ${n}`)}`),
+      ...DEMO_LINK_NODES.slice(0, 5).map(([h, p, n]) => `hy2://********@${h}:${hop && n === "Node 2" ? `${p},10000-19999` : p}/?sni=bing.com&insecure=1#${encodeURIComponent(`${body.label} | ${n}`)}`),
       "", "Скопируй строки выше и добавь в Hiddify из буфера обмена.", ...hopLines, "", ...DEMO_DOWN,
     ], "warn", () => {
       if (old) { old.nodes = null; old.hop = hop; }
@@ -370,7 +370,7 @@ function demoHy2Job(body) {
   }
   if (body.action === "del") {
     const g = demoState.groups.find((x) => x.name === body.name);
-    return demoRunJob("hy2", `Удаление группы «${g.label}»`, [
+    return demoRunJob("hy2", `Удаление группы \"${g.label}\"`, [
       `$ iof hy2 del ${body.name}`, "Удалено на узлах: 5 из 6", "Ошибки (1):", "  node-5               нет связи по SSH",
     ], "warn", () => { demoState.groups = demoState.groups.filter((x) => x !== g); });
   }
@@ -385,7 +385,7 @@ function demoNodeJob(body) {
   const kind = `node:${name}`;
   if (body.action === "rename") {
     if (demoNodes().some((n) => n.name === body.new_name)) throw new Error(`узел ${body.new_name} уже есть`);
-    return demoRunJob(kind, `Переименование ${name} → ${body.new_name}`, [
+    return demoRunJob(kind, `Переименование ${name} на ${body.new_name}`, [
       `$ iof node rename ${name} ${body.new_name}`, `Узел ${name} переименован в ${body.new_name}.`,
     ], "ok", () => {
       const original = Object.keys(demoState.renamed).find((key) => demoState.renamed[key] === name) || name;
@@ -426,7 +426,7 @@ function demoNodeJob(body) {
   ], "ok", () => { demoState.deleted.push(name); });
 }
 
-// Обновление в демо: после задачи «панель перезапускается», и задача пропадает, как на сервере
+// Обновление в демо: после задачи "панель перезапускается", и задача пропадает, как на сервере
 function demoUpdateJob(target) {
   const out = [`Устанавливаю опубликованный релиз ${target.tag}`, `iof: /usr/local/bin/iof (${target.tag} 2026-11-02)`,
     "iof-nightly: /usr/local/sbin/iof-nightly"];

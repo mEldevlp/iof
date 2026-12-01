@@ -141,10 +141,10 @@ function renderClients(clients, replace) {
       </div>
     </div>
     <div id="client-keys" class="pad" aria-live="polite"></div>
-    <p class="hint">Скопируй один ключ. В Amnezia VPN нажми «+» → «Вставить ключ».</p>`;
+    <p class="hint">Скопируй один ключ. В Amnezia VPN нажми \"+\" ${panelIcon("ArrowRight", "ui-arrow")} \"Вставить ключ\".</p>`;
   $("#client-add-nodes").addEventListener("click", () => run({ action: "add", label: selected.label }));
-  $("#client-del").addEventListener("click", () => {
-    if (confirm(`Удалить клиента «${selected.label}» с узлов? Его ключи перестанут работать.`)) {
+  $("#client-del").addEventListener("click", async () => {
+    if (await confirmOperation({title:"Удаление устройства",target:selected.label,phrase:selected.label,destructive:true,description:"Клиент будет удалён с узлов. Его ключи перестанут работать."})) {
       run({ action: "del", name: selected.name });
     }
   });
@@ -153,14 +153,7 @@ function renderClients(clients, replace) {
 
 function renderNodes(d) {
   $("#nodes-count").textContent = d.nodes.length || "";
-  $("#nodes").innerHTML = d.nodes.map((n) => `<tr class="${nodeRowClass(n)}">
-    <td class="cell-node"><a class="node-link" href="${nodeHref(n.name)}">${esc(n.title || n.name)}</a>${n.reachable ? nodeNotice(n) : ""}</td>
-    <td data-label="Адрес" class="mono">${esc(n.addr)}</td>
-    <td data-label="Состояние">${n.reachable ? awgCell(n) : badge("crit", "нет связи по SSH")}</td>
-    <td data-label="Установка">${n.reachable && n.awg.state !== "running"
-      ? `<a class="btn small" href="${nodeHref(n.name)}">Настроить на узле</a>` : "—"}</td>
-  </tr>`).join("");
-  $("table.nodes").hidden = !d.nodes.length;
+  $("#nodes").innerHTML = d.nodes.map(n => `<div class="p-protocolRow"><a href="${nodeHref(n.name)}">${esc(n.name)}<small>${esc(n.title || n.addr)}</small></a><div>${n.reachable ? awgCell(n) : badge("none", "Нет данных по SSH")}</div><a class="p-button" href="${nodeHref(n.name)}">${n.reachable && n.awg.state !== "running" ? "Настроить на узле" : "Открыть узел"}</a></div>`).join("");
   $("#nodes-empty").hidden = !!d.nodes.length;
   $("#nodes-empty").textContent = d.status_error ? `Не удалось опросить узлы: ${d.status_error}` : "Узлов нет";
 }
@@ -169,7 +162,9 @@ const pageApi = startPage({
   url: "api/awg",
   demo: demoAwg,
   init(rerender) {
-    window.addEventListener("hashchange", rerender);
+    window.addEventListener("hashchange", () => { $("#protocol-details").open = true; rerender(); });
+    $("#clients").addEventListener("click", e => { if (e.target.closest("a")) $("#protocol-details").open = true; });
+    if (location.hash) $("#protocol-details").open = true;
     $("#new-client-btn").addEventListener("click", () => toggleForm($("#new-client").hidden));
     $("#new-client").addEventListener("submit", createClient);
     $("#refresh-all").addEventListener("click", () => run({ action: "refresh" }));

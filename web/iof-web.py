@@ -50,7 +50,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 from urllib.request import Request, urlopen
 
-from iof_auth import Credentials, SESSION_TTL, password_ok
+from iof_auth import Credentials, SESSION_TTL, atomic_write, password_ok
 import iof_cron
 import iof_status
 
@@ -70,6 +70,9 @@ STATIC_FILES = {
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/hy2.html": ("hy2.html", "text/html; charset=utf-8"),
     "/awg.html": ("awg.html", "text/html; charset=utf-8"),
+    "/relays.html": ("relays.html", "text/html; charset=utf-8"),
+    "/operations.html": ("operations.html", "text/html; charset=utf-8"),
+    "/workspaces.js": ("workspaces.js", "text/javascript; charset=utf-8"),
     "/common.js": ("common.js", "text/javascript; charset=utf-8"),
     "/demo.js": ("demo.js", "text/javascript; charset=utf-8"),
     "/dashboard.js": ("dashboard.js", "text/javascript; charset=utf-8"),
@@ -540,6 +543,46 @@ def read_migrate(base):
 
 
 CONTROLLER_NAME = "@controller"  # Служебное имя панели, недопустимое для VPN-узла.
+NODE_NOTE_LIMIT = 4000
+
+
+def node_note_path(base, name):
+    if not isinstance(name, str) or not (name == CONTROLLER_NAME or NODE_NAME.fullmatch(name)):
+        raise ValueError("недопустимое имя узла")
+    return base / "node-notes" / (name + ".txt")
+
+
+def read_node_note(base, name):
+    try:
+        return node_note_path(base, name).read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return ""
+    except (OSError, ValueError):
+        return None
+
+
+def write_node_note(base, name, note):
+    path = node_note_path(base, name)
+    if not isinstance(note, str) or len(note) > NODE_NOTE_LIMIT or "\0" in note:
+        raise ValueError(f"заметка должна быть текстом до {NODE_NOTE_LIMIT} знаков")
+    note = note.replace("\r\n", "\n").replace("\r", "\n")
+    note.encode("utf-8")  # Проверка до записи, в том числе для непарных суррогатов в JSON.
+    with (base / "setup.lock").open("a") as setup_lock:
+        fcntl.flock(setup_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if read_migrate(base):
+            raise BlockingIOError("идёт перенос управления")
+        with (base / "node-notes.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            rows = read_conf(base / "nodes.conf", 4)
+            if name not in {row[0] for row in rows} and name != controller_name(rows, None):
+                raise LookupError("узел не найден")
+            if note.strip():
+                path.parent.mkdir(mode=0o700, exist_ok=True)
+                atomic_write(path, note)
+            else:
+                path.unlink(missing_ok=True)
+                note = ""
+    return note
 
 
 def controller_name(rows, migrate):
@@ -702,7 +745,7 @@ HY2_SECRET = re.compile(r"(hy2://)[^@\s]+@")
 # Строки, после которых задача считается выполненной с ошибками, хотя код 0: hy2 install и hy2 del,
 # если на части узлов не получилось, migrate start, если новый сервер видит не все узлы,
 # hy2 add и hy2 refresh, если ссылку выдали не все узлы
-WARN_LINES = ("Ошибки (", "Не выдали ссылку (", "Не удалось обновить: ")
+WARN_LINES = ("Ошибки (", "Не выдали ссылку (", "Не удалось обновить: ", "Внимание: на ")
 
 
 class Jobs:
@@ -765,8 +808,8 @@ class Jobs:
                             pass
                     for raw in p.stdout:
                         line = ANSI.sub("", raw.decode("utf-8", "replace")).rstrip("\n").split("\r")[-1]
-                        line = HY2_SECRET.sub(r"\1••••••••@", line)
-                        line = AWG_KEY.sub("vpn://••••••••", line)
+                        line = HY2_SECRET.sub(r"\1********@", line)
+                        line = AWG_KEY.sub("vpn://********", line)
                         if line.strip():
                             self.say(job, line)
                         if line.startswith(WARN_LINES):
@@ -1035,7 +1078,7 @@ def node_steps(iof, body, conf, relays, hy2_template, migrate):
             raise ValueError("имя: латиница, цифры, точка, дефис, подчёркивание; ., .. и all запрещены")
         if new_name != name and new_name in {row[0] for row in conf}:
             raise ValueError(f"узел {new_name} уже есть")
-        return name, f"Переименование {name} → {new_name}", [step(iof, "node", "rename", name, new_name)]
+        return name, f"Переименование узла {name} в {new_name}", [step(iof, "node", "rename", name, new_name)]
     if action == "install_hy2":
         if not hy2_template.is_file():
             raise ValueError(f"нет шаблона {hy2_template} для установки Hysteria2")
@@ -1138,6 +1181,50 @@ def check_steps(iof):
     итог в check.last, изменения в Telegram. Узлы не меняет, поэтому идёт и во время переноса.
     Код 1 — на узлах проблемы: задача тогда warn, а не error."""
     return "Проверка всех узлов (iof check)", [(*step(iof, "check"), (1,))]
+
+
+def panel_check_steps(iof, body, rows):
+    """Явный список имён, не шаблоны CLI; управляющая строка не выбирается массово."""
+    names = body.get("nodes")
+    allowed = {r[0] for r in rows if r[2] != "local"}
+    if (not isinstance(names, list) or not names or len(names) > len(allowed)
+            or any(not isinstance(n, str) or n not in allowed
+                   or not re.fullmatch(r"[A-Za-z0-9._-]{1,40}", n)
+                   or n in ("all", ".", "..") for n in names)
+            or len(set(names)) != len(names)):
+        raise ValueError("выбери VPN-узлы из списка, без управляющего сервера")
+    return "Проверка состояния выбранных узлов", [(*step(iof, "-n", ",".join(names), "check"), (1,))]
+
+
+def panel_relay_steps(iof, body, rows, relays, migrate):
+    """Маршруты используют прежний CLI и Jobs; секреты и произвольные команды не принимаются."""
+    not_migrating(migrate)
+    names = {r[0] for r in rows if r[2] != "local"}
+    node, via, action = body.get("node"), body.get("via"), body.get("action")
+    if (not isinstance(node, str) or not isinstance(via, str)
+            or node not in names or via not in names or node == via
+            or any(not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", n) or n == "all" for n in (node, via))):
+        raise ValueError("выбери два разных удалённых VPN-узла с именами из букв, цифр, дефиса и подчёркивания")
+    exists = any(r["node"] == node and r["via"] == via for r in relays)
+    if action == "add":
+        if exists:
+            raise ValueError("такой ретранслятор уже существует")
+        # Ребро направлено от промежуточного узла к целевому.
+        pending, visited = [node], set()
+        while pending:
+            current = pending.pop()
+            if current == via:
+                raise ValueError("маршрут создаёт цикл")
+            if current not in visited:
+                visited.add(current)
+                pending.extend(r["node"] for r in relays if r["via"] == current)
+    elif action == "del":
+        if not exists:
+            raise ValueError("ретранслятор уже удалён")
+    else:
+        raise ValueError("неизвестное действие")
+    title = "Создание ретранслятора" if action == "add" else "Удаление ретранслятора"
+    return f"{title}: {node} через {via}", [step(iof, "relay", action, node, via)]
 
 
 def action_steps(srv, kind, body):
@@ -1406,7 +1493,7 @@ def bot_args(body):
             raise ValueError("токен: строка")
         token = token.strip()
         if not BOT_TOKEN.match(token):
-            raise ValueError("это не токен бота: он выглядит как 123456789:AAF… (@BotFather, /mybots → API Token)")
+            raise ValueError("это не токен бота: он выглядит как 123456789:AAF... (@BotFather, /mybots, затем API Token)")
         return ["token"], (token + "\n").encode(), token
     if action == "enable":
         return [bot_flag(body, "on")], None, ""
@@ -2126,7 +2213,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self.authorized():
             return self.auth_required()
         if path not in ("/api/nodes", "/api/migrate", "/api/hy2", "/api/awg", "/api/node", "/api/service", "/api/security",
-                        "/api/term", "/api/probe", "/api/bot", "/api/setup", "/api/password", "/api/service/schedule"):
+                        "/api/term", "/api/probe", "/api/bot", "/api/setup", "/api/password", "/api/service/schedule",
+                        "/api/check", "/api/relays", "/api/node/note"):
             return self.send_json({"error": "не найдено"}, HTTPStatus.NOT_FOUND)
         body = self.read_json()
         if body is None:
@@ -2141,6 +2229,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.change_password(body)
         if path == "/api/service/schedule":
             return self.save_schedule(body)
+        if path == "/api/node/note":
+            return self.save_node_note(body)
         try:
             kind, title, steps = self.job_for(path, body)
         except ValueError as e:
@@ -2154,6 +2244,20 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.partition("?")[0] in STATUS_ROUTES:
             return self.do_GET()
         self.send_error(HTTPStatus.NOT_IMPLEMENTED)
+
+    def save_node_note(self, body):
+        try:
+            note = write_node_note(self.server.base, body.get("name"), body.get("note"))
+        except BlockingIOError:
+            return self.send_json({"error": "Идёт настройка или перенос. Повтори после завершения."}, HTTPStatus.CONFLICT)
+        except ValueError as e:
+            message = "Заметка содержит недопустимый текст." if isinstance(e, UnicodeError) else str(e)
+            return self.send_json({"error": message}, HTTPStatus.BAD_REQUEST)
+        except LookupError as e:
+            return self.send_json({"error": str(e)}, HTTPStatus.NOT_FOUND)
+        except OSError:
+            return self.send_json({"error": "Не удалось записать заметку."}, HTTPStatus.SERVICE_UNAVAILABLE)
+        self.send_json({"note": note})
 
     def save_schedule(self, body):
         base = self.server.base
@@ -2181,6 +2285,11 @@ class Handler(BaseHTTPRequestHandler):
         """POST -> (вид задачи, заголовок, шаги). ValueError с текстом для страницы."""
         srv = self.server
         migrate = read_migrate(srv.base)
+        if path == "/api/check":
+            return ("check", *panel_check_steps(srv.iof, body, read_conf(srv.base / "nodes.conf", 4)))
+        if path == "/api/relays":
+            return ("relay", *panel_relay_steps(srv.iof, body, read_conf(srv.base / "nodes.conf", 4),
+                                               read_relays(srv.base), migrate))
         if path == "/api/setup":
             not_migrating(migrate)
             return ("setup", *setup_steps(srv.iof, body))
@@ -2373,7 +2482,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json(data)
 
     def node_info(self, name, force):
-        self.send_json(node_view(self.server, name, force))
+        data = node_view(self.server, name, force)
+        if data.get("conf") or (data.get("node") or {}).get("dedicated"):
+            data["note"] = read_node_note(self.server.base, name)
+        self.send_json(data)
 
     # POST /api/term {name, cols, rows}: одноразовый билет на WebSocket терминала узла
     def term_ticket(self, body):

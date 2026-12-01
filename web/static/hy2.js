@@ -1,6 +1,6 @@
 "use strict";
 
-// Страница «Hysteria2»: группы ссылок, ссылки с копированием и QR, состояние на узлах.
+// Страница "Hysteria2": группы ссылок, ссылки с копированием и QR, состояние на узлах.
 // Данные: GET api/hy2, QR: GET api/hy2/qr?g=<логин>&i=<номер|all> (см. iof-web.py),
 // создание, пересборка и удаление групп: POST api/hy2 (задачи iof hy2 add | del | refresh)
 
@@ -14,7 +14,7 @@ const job = watchJob({
   all: false,
   render: renderJob,
   done(j) {
-    // Новую группу сразу открыть: логин iof печатает в строке «Файл: …/hy2/<логин>.txt»
+    // Новую группу сразу открыть: логин iof печатает в строке "Файл: .../hy2/<логин>.txt"
     const cmd = j.log[0] || "";
     const file = j.log.map((l) => /^Файл:\s+\S*\/hy2\/([^/\s]+)\.txt$/.exec(l)).filter(Boolean).pop();
     if (cmd.startsWith("$ iof hy2 add") && file) location.hash = `#g=${encodeURIComponent(file[1])}`;
@@ -41,9 +41,9 @@ function groupDrift(g, d) {
   };
 }
 
-// Пароль в ссылке скрыт, пока не включено «показать пароль»
+// Пароль в ссылке скрыт, пока не включено "показать пароль"
 function displayUrl(url) {
-  return page.reveal ? url : url.replace(/^(hy2:\/\/)[^@]*@/, "$1••••••••@");
+  return page.reveal ? url : url.replace(/^(hy2:\/\/)[^@]*@/, "$1********@");
 }
 
 function qrUrl(g, i) {
@@ -91,7 +91,7 @@ async function run(body) {
   try {
     const id = DEMO ? demoHy2Job(body) : (await postJson("api/hy2", body)).job;
     job.start(id);
-    $("#job").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    $("#job").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "nearest" });
     return true;
   } catch (e) {
     formError(e.message, "#action-error");
@@ -160,7 +160,7 @@ function renderGroups(d, current) {
         <span class="item-title">${stale ? `<span title="группу нужно пересобрать">${icon("warn")}</span> ` : ""}${esc(g.label)}</span>
         <span class="item-meta">${fmtCreated(g.created)}</span>
       </span>
-      <span class="sub-line">${g.links.length} ${plural(g.links.length, ["ссылка", "ссылки", "ссылок"])} · логин <span class="mono">${esc(g.name)}</span></span>
+      <span class="sub-line">${g.links.length} ${plural(g.links.length, ["ссылка", "ссылки", "ссылок"])} / логин <span class="mono">${esc(g.name)}</span></span>
     </a>`;
   }).join("") : emptyList("Групп ссылок пока нет", 'sudo iof hy2 add "Подпись"');
 }
@@ -193,7 +193,7 @@ function renderGroup(d, name, retry = false) {
   el.innerHTML = `<div class="card-head">
       <div>
         <h2>${esc(g.label)}</h2>
-        <span class="sub-line">логин <span class="mono">${esc(g.name)}</span> · создана ${fmtCreated(g.created)} · <span class="mono">${esc(g.file)}</span></span>
+        <span class="sub-line">логин <span class="mono">${esc(g.name)}</span> / создана ${fmtCreated(g.created)} / <span class="mono">${esc(g.file)}</span></span>
       </div>
       <div class="actions">
         <label class="check"><input id="reveal" type="checkbox"${page.reveal ? " checked" : ""}> показать пароль</label>
@@ -203,7 +203,7 @@ function renderGroup(d, name, retry = false) {
         <button class="btn danger" type="button" data-hy2="del" data-lock>Удалить</button>
       </div>
     </div>
-    ${notes.length ? `<div class="note warn">${icon("warn")}<div>${notes.join(" ")} Нажми «Пересобрать», чтобы ссылки в группе совпали с узлами.</div></div>` : ""}
+    ${notes.length ? `<div class="note warn">${icon("warn")}<div>${notes.join(" ")} Нажми \"Пересобрать\", чтобы ссылки в группе совпали с узлами.</div></div>` : ""}
     <div class="group-body">
       <ol class="links">
         ${g.links.map((l, i) => `<li class="link">
@@ -220,11 +220,11 @@ function renderGroup(d, name, retry = false) {
       </ol>
       <figure class="qr-all">
         ${allFits ? qrImage(d, g, "all", `QR всей группы ${g.label}`)
-          : `<div class="qr-placeholder">Группа слишком длинная для одного QR-кода. Используй «Скопировать все» или QR отдельных ссылок</div>`}
+          : `<div class="qr-placeholder">Группа слишком длинная для одного QR-кода. Используй \"Скопировать все\" или QR отдельных ссылок</div>`}
         <figcaption>QR всей группы</figcaption>
       </figure>
     </div>
-    <p class="hint">В Hiddify: «Скопировать все», затем в приложении «Добавить из буфера обмена». Получится группа подключений.</p>`;
+    <p class="hint">В Hiddify: \"Скопировать все\", затем в приложении \"Добавить из буфера обмена\". Получится группа подключений.</p>`;
 
   loadQr(el);
   $("#reveal").addEventListener("change", (e) => {
@@ -240,11 +240,11 @@ function renderGroup(d, name, retry = false) {
   });
   el.querySelector('[data-hy2="rebuild"]').addEventListener("click", () => run({ action: "add", label: g.label }));
   el.querySelector('[data-hy2="hop"]').addEventListener("click", () => openHop(g));
-  el.querySelector('[data-hy2="del"]').addEventListener("click", () => {
+  el.querySelector('[data-hy2="del"]').addEventListener("click", async () => {
     const keep = authMode(d) === "password"
       ? "В режиме общего пароля выданные ссылки продолжат работать: отключить их можно только сменой пароля на всех узлах."
       : "Пользователь группы удалится с узлов, и её ссылки перестанут работать.";
-    if (confirm(`Удалить группу «${g.label}»? ${keep}`)) run({ action: "del", name: g.name });
+    if (await confirmOperation({title:"Удаление группы ссылок",target:g.label,phrase:g.label,destructive:true,description:`Удалить группу \"${g.label}\"? ${keep}`})) run({ action: "del", name: g.name });
   });
   el.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
     const l = g.links[Number(b.dataset.copy)];
@@ -254,7 +254,7 @@ function renderGroup(d, name, retry = false) {
     const i = Number(b.dataset.qr), l = g.links[i];
     $("#qr-title").textContent = l.title;
     $("#qr-body").innerHTML = qrImage(d, g, i, `QR ${l.title}`) +
-      `<p class="hint">Hiddify: «+», затем «Сканировать QR-код».</p>`;
+      `<p class="hint">Hiddify: \"+\", затем \"Сканировать QR-код\".</p>`;
     loadQr($("#qr-body"));
     $("#qr-dialog").showModal();
   }));
@@ -265,13 +265,13 @@ function renderGroup(d, name, retry = false) {
 function openHop(g) {
   const on = !g.hop;
   const text = on
-    ? `<p>В ссылках группы «${esc(g.label)}» на узлы со сменой портов порт станет списком, например <code>443,10000-19999</code>:
+    ? `<p>В ссылках группы \"${esc(g.label)}\" на узлы со сменой портов порт станет списком, например <code>443,10000-19999</code>:
          клиент будет сам менять порт раз в полминуты. На узлах без смены портов ссылки останутся как есть.</p>
        <p class="note warn">${icon("warn")}<span>Такие ссылки импортируют <b>Hiddify с версии 5.5.5</b> и официальный клиент Hysteria2.
          <b>v2rayN и Hiddify старше 5.5.5 их не импортируют</b>: включай, только если у всех клиентов этой группы
          свежий Hiddify. Уже выданные обычные ссылки продолжат работать.</span></p>
-       <p>Смену портов на узле включает страница «Безопасность» (проверка «Смена портов») или <code>sudo iof hy2 hop on &lt;узел&gt;</code>.</p>`
-    : `<p>В ссылках группы «${esc(g.label)}» снова будет один порт, их импортирует любой клиент.</p>
+       <p>Смену портов на узле включает страница \"Безопасность\" (проверка \"Смена портов\") или <code>sudo iof hy2 hop on &lt;узел&gt;</code>.</p>`
+    : `<p>В ссылках группы \"${esc(g.label)}\" снова будет один порт, их импортирует любой клиент.</p>
        <p class="note warn">${icon("warn")}<span>Ссылки со списком портов у клиентов продолжат работать, пока смена портов включена на узлах.
          Новые ссылки раздай клиентам заново.</span></p>`;
   $("#hop-title").textContent = `Список портов в ссылках: ${on ? "включить" : "выключить"}`;
@@ -287,36 +287,20 @@ function openHop(g) {
 function renderNodes(d) {
   const nodes = d.nodes;
   $("#nodes-count").textContent = nodes.length || "";
-  $("#nodes").innerHTML = nodes.map((n) => {
-    const head = `<td class="cell-node"><div class="node-cell"><div>
-        <div class="node-name"><a class="node-link" href="${nodeHref(n.name)}">${esc(n.name)}</a></div>
-        ${n.title && n.title !== n.name ? `<span class="sub-line">${esc(n.title)}</span>` : ""}
-        ${n.reachable ? nodeNotice(n) : ""}
-      </div></div></td>
-      <td data-label="Адрес"><span class="mono">${esc(n.addr)}</span></td>`;
-    if (!n.reachable) return `<tr class="is-crit">${head}<td class="cell-wide" colspan="3">${badge("crit", "нет связи по SSH")}</td></tr>`;
-    return `<tr class="${nodeRowClass(n)}">${head}
-      <td data-label="Состояние">${hy2Cell(n, false)}</td>
-      <td data-label="Доступ">${esc(hy2Access(n.hy2)) || '<span class="muted">—</span>'}</td>
-      <td data-label="Версия">${esc(n.hy2.version) || '<span class="muted">—</span>'}</td>
-    </tr>`;
-  }).join("");
-  const empty = $("#nodes-empty");
-  empty.hidden = nodes.length > 0;
-  $("table.nodes").hidden = !nodes.length;
-  if (!nodes.length) empty.textContent = d.status_error ? `Не удалось опросить узлы: ${d.status_error}` : "Узлов нет";
-
+  $("#nodes").innerHTML = nodes.map(n => `<div class="p-protocolRow"><a href="${nodeHref(n.name)}">${esc(n.name)}<small>${esc(n.title || n.addr)}</small></a><div>${n.reachable ? hy2Cell(n) : badge("none", "Нет данных по SSH")}</div><a class="p-button" href="${nodeHref(n.name)}">Открыть узел</a></div>`).join("");
+  $("#nodes-empty").hidden = nodes.length > 0;
+  if (!nodes.length) $("#nodes-empty").textContent = d.status_error ? "Не удалось опросить узлы" : "Узлов нет";
   const mode = authMode(d);
-  $("#auth-mode").textContent = mode === "password"
-    ? "Режим общего пароля: у всех групп один пароль, отключить одного человека нельзя"
-    : mode === "userpass" ? "Режим userpass: каждая группа — отдельный пользователь" : "";
+  $("#auth-mode").textContent = mode === "password" ? "Общий пароль: отключить одного человека нельзя" : mode === "userpass" ? "Каждая группа - отдельный пользователь" : "";
 }
 
 const pageApi = startPage({
   url: "api/hy2",
   demo: demoHy2,
   init(rerender) {
-    window.addEventListener("hashchange", rerender);
+    window.addEventListener("hashchange", () => { $("#protocol-details").open = true; rerender(); });
+    $("#groups").addEventListener("click", e => { if (e.target.closest("a")) $("#protocol-details").open = true; });
+    if (location.hash) $("#protocol-details").open = true;
     $("#new-group-btn").addEventListener("click", () => toggleForm($("#new-group").hidden));
     $("#new-group").addEventListener("submit", createGroup);
     $("#refresh-all").addEventListener("click", () => run({ action: "refresh" }));

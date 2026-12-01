@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1254" height="1254" viewBox="0 0 1254 1254" role="img" aria-label="Остров свободы — пальма, золотой щит и морские волны">
 <title>Остров свободы</title>
-<desc>Премиальный векторный логотип VPN-сервиса: голубая пальма, золотистый щит без символов, три морские волны и градиентное кольцо на тёмном фоне.</desc>
+<desc>Премиальный векторный логотип VPN-сервиса: голубая пальма, золотистый щит без символов, три морские волны и градиентное кольцо.</desc>
 <defs>
   <radialGradient id="night" cx="51%" cy="49%" r="74%"><stop offset="0" stop-color="#06091b"/><stop offset="0.70" stop-color="#030510"/><stop offset="1" stop-color="#01020b"/></radialGradient>
   <!-- continuous palette for segmented arc -->
@@ -25,7 +25,7 @@
   <clipPath id="logoBoundary"><circle cx="615.5" cy="609.5" r="515"/></clipPath>
   <clipPath id="shieldBoundary"><path d="M440 456 H974 V808 C928 862 837 906 742 878 C634 854 559 801 440 790 Z"/></clipPath>
 </defs>
-<rect width="1254" height="1254" fill="url(#night)"/>
+
 <g clip-path="url(#logoBoundary)">
   <!-- Palm trunk: curving down toward the water -->
   <path d="M530 428 C480 451 431 500 384 562 C321 645 264 733 239 817 C227 848 229 855 232 872 C279 838 338 792 417 792 C390 703 391 638 419 574 C443 517 486 466 530 428Z" fill="url(#trunk)"/>

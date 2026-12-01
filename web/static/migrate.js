@@ -1,6 +1,6 @@
 "use strict";
 
-// Страница «Перенос»: управляющий сервер переезжает на другой, а этот остаётся узлом.
+// Страница "Перенос": управляющий сервер переезжает на другой, а этот остаётся узлом.
 // Состояние: GET api/migrate, действия: POST api/migrate (задачи iof migrate start | finish | cancel),
 // ход: GET api/jobs. На старом сервере страница начинает и отменяет перенос, на новом завершает
 
@@ -46,7 +46,7 @@ function render() {
   } else {
     $("#f-self").placeholder = i.self_addr ? `root@${i.self_addr}` : "root@адрес-этого-сервера";
     $("#self-hint").textContent = i.self_addr
-      ? `По SSH с ключом iof, как на обычный узел. Пусто — root@${i.self_addr}, порт SSH определится сам`
+      ? `По SSH с ключом iof, как на обычный узел. Пусто - root@${i.self_addr}, порт SSH определится сам`
       : "Этот сервер не VPN-узел (в nodes.conf нет local), поэтому адрес нужно указать: root@адрес или root@адрес:порт";
     $("#pubkey-cmd").textContent = pubkeyCommand(i.pubkey);
     $("#copy-pubkey").disabled = !i.pubkey;
@@ -116,7 +116,7 @@ async function run(body, errorSel) {
   formError("", errorSel);
   try {
     const id = DEMO ? demoRun(body) : (await postJson("api/migrate", body)).job;
-    $("#job").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("#job").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
     job.start(id);
     return true;
   } catch (err) {
@@ -135,7 +135,7 @@ async function submit(e) {
   else if (!data.self && !mig.info.self_addr) errors["#f-self"] = "укажи адрес этого сервера";
   showErrors(errors);
   if (Object.keys(errors).length) return;
-  if (!confirm(`Перенести управление на ${data.host}? Пока перенос не завершён или не отменён, изменения здесь будут заблокированы.`)) return;
+  if (!await confirmOperation({title:"Перенос управления",target:data.host,phrase:data.host,description:`Пока перенос не завершён или не отменён, изменения здесь будут заблокированы.`})) return;
 
   $("#submit").disabled = true;
   data.action = "start";
@@ -151,19 +151,19 @@ function retry() {
   run({ action: "start", host: t.host, port: t.port, user: t.user, auth: "installed", self: m.self || "" }, "#source-error");
 }
 
-function cancel() {
+async function cancel() {
   const peer = mig.info.migrate.peer;
-  if (!confirm(`Отменить перенос на ${peer}? С нового сервера будут удалены iof и копия данных, изменения, сделанные там, пропадут.`)) return;
+  if (!await confirmOperation({title:"Отмена переноса",target:peer,phrase:peer,destructive:true,description:"С нового сервера будут удалены iof и копия данных, изменения, сделанные там, пропадут."})) return;
   run({ action: "cancel" }, "#source-error");
 }
 
-function finish() {
+async function finish() {
   const skip = $("#f-skip-old").checked;
   const peer = mig.info.migrate.peer;
   const text = skip
     ? `Завершить перенос без старого сервера ${peer}? Снять с него iof придётся вручную.`
     : `Завершить перенос? С ${peer} уберутся панель, команды iof и задания cron, он останется VPN-узлом.`;
-  if (!confirm(text)) return;
+  if (!await confirmOperation({title:"Завершение переноса",target:"Управляющий сервер",phrase:"ПЕРЕНЕСТИ",destructive:true,description:text})) return;
   run({ action: "finish", skip_old: skip }, "#target-error");
 }
 
@@ -181,7 +181,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
-// Демо без сервера: ?demo — переноса нет, ?demo=source — идёт отсюда, ?demo=target — сюда
+// Демо без сервера: ?demo - переноса нет, ?demo=source - идёт отсюда, ?demo=target - сюда
 
 let demoJob = null;
 let demoRole = new URLSearchParams(location.search).get("demo") || "";

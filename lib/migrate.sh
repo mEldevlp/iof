@@ -80,6 +80,8 @@ migrate_bundle() {
   local stage="$1" id="$2" self="$3" target="$4" tpl cn
   mkdir -p "$stage/ssh"
   cp -a "$BASE" "$stage/data"
+  # Заметка режима отдельного контроллера относится к старому физическому серверу.
+  rm -f -- "$stage/data/node-notes/@controller.txt"
   rm -rf "$stage/data/migrate.conf" "$stage/data/.migrate-probe" "$stage/data"/.key.* \
     "$stage/data/bot.poll" "$stage/data/bot.poll.lock" "$stage/data/bot.host.lock" "$stage/data/bot.server.lock"
   cp -a "$IOF_SRC" "$stage/src"

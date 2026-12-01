@@ -251,8 +251,15 @@ cmd_node_del() {
       die "узел участвует в ретрансляторе ${R_NODE[$r]} через ${R_VIA[$r]}, сначала: iof relay del ${R_NODE[$r]} ${R_VIA[$r]}"
     fi
   done
+  local note_lock
+  exec {note_lock}>"$BASE/node-notes.lock"
+  flock -x "$note_lock"
   awk -F'|' -v n="$name" '{ k = $1; gsub(/[[:space:]]/, "", k) } k != n' "$NODES_FILE" > "${NODES_FILE}.tmp"
   mv "${NODES_FILE}.tmp" "$NODES_FILE"
+  if [[ "$name" =~ ^[A-Za-z0-9._-]+$ ]]; then
+    rm -f -- "$BASE/node-notes/$name.txt"
+  fi
+  exec {note_lock}>&-
   rm -f "$STATE_DIR/$name" "$RU_DIR/$name"
   echo "Узел $name убран из nodes.conf. Сам сервер не трогал."
   echo "Чтобы убрать его из ссылок и ключей: sudo iof refresh"
@@ -261,7 +268,7 @@ cmd_node_del() {
 # Меняет только локальные записи iof. Подпись в VPN-клиентах и hostname сервера сохраняются.
 cmd_node_rename() {
   [[ $# == 2 ]] || die "используй: iof node rename <имя> <новое имя>"
-  python3 - "$BASE" "$1" "$2" <<'PY'
+  flock -x "$BASE/node-notes.lock" python3 - "$BASE" "$1" "$2" <<'PY'
 import json
 import os
 from pathlib import Path
@@ -359,6 +366,12 @@ for folder in ("state", "ru"):
         fail(f"уже существует {dst}, сначала проверь старые данные узла")
     if src.exists():
         moves.append((src, dst))
+
+note_from, note_to = (base / "node-notes" / (name + ".txt") for name in (old, new))
+if note_to.exists():
+    fail(f"для '{new}' уже существует заметка")
+if note_from.exists():
+    moves.append((note_from, note_to))
 
 # Сначала готовим все файлы: ошибка разбора или записи не оставит частичных изменений.
 originals = {path: path.read_bytes() for path in changes}

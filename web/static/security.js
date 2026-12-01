@@ -1,12 +1,12 @@
 "use strict";
 
-// Страница «Безопасность». Блоки «Аудит сервера» (server) и «Защита от РКН» (dpi): последние проверки
+// Страница "Безопасность". Блоки "Аудит сервера" (server) и "Защита от РКН" (dpi): последние проверки
 // iof audit по узлам, что проверка показала, почему это важно и как исправить. Данные: GET api/security
-// (iof api audit, узлы при этом не опрашиваются), проверка: POST api/security {block, node} — задача
+// (iof api audit, узлы при этом не опрашиваются), проверка: POST api/security {block, node} - задача
 // iof audit run <блок>. Оценки и тексты приходят готовыми из iof, здесь только отрисовка.
-// Карточка «Доступность из РФ» — проверка с ПК (iof audit probe), см. ниже «Проверка с ПК»
+// Карточка "Доступность из РФ" - проверка с ПК (iof audit probe), см. ниже "Проверка с ПК"
 
-// kind — вид задачи, которую показывает карточка задачи: audit или probe
+// kind - вид задачи, которую показывает карточка задачи: audit или probe
 const sec = { data: null, running: false, kind: "audit", poll: null, tick: null,
   request: null, probeRequest: null, starting: false };
 // Блоки страницы: у каждого в html есть #<блок>-node, -run, -stamp, -health, -checks
@@ -33,7 +33,7 @@ function fmtWhen(ts) {
   return new Date(ts * 1000).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" });
 }
 
-// Выбранный узел блока, пусто — все узлы
+// Выбранный узел блока, пусто - все узлы
 function picked(block) {
   return $(`#${block}-node`).value;
 }
@@ -45,7 +45,7 @@ function blockNodes(block) {
   return sec.data.nodes.filter((n) => !pick || n.name === pick).map((n) => ({ ...n, res: saved[n.name] }));
 }
 
-// Оценка проверки на узле: результат iof или «нет данных» с причиной. act — действия панели на этом узле
+// Оценка проверки на узле: результат iof или "нет данных" с причиной. act - действия панели на этом узле
 function checkOf(res, id) {
   const none = (value) => ({ status: "none", value, detail: [], hint: "", cmd: "", act: [] });
   if (!res) return none("узел ещё не проверялся");
@@ -87,13 +87,13 @@ function renderHealth(block, nodes, rows) {
   if (!nodes.length) {
     el.className = "health";
     el.innerHTML = `${icon("none", "ico big-ico")}<div><h2>Узлов нет</h2>
-      <p class="sub">Добавь серверы на странице «Добавить сервер» или командой <code>sudo iof node add</code></p></div>`;
+      <p class="sub">Добавь серверы на странице \"Добавить сервер\" или командой <code>sudo iof node add</code></p></div>`;
     return;
   }
   if (!checked.length && !down.length) {
     el.className = "health";
     el.innerHTML = `${icon("none", "ico big-ico")}<div><h2>Проверка ещё не запускалась</h2>
-      <p class="sub">«Проверить» опросит ${single ? "узел" : "все узлы"} и покажет результат здесь.
+      <p class="sub">\"Проверить\" опросит ${single ? "узел" : "все узлы"} и покажет результат здесь.
       То же в терминале: <code>sudo iof audit run ${block}</code></p></div>`;
     return;
   }
@@ -124,10 +124,10 @@ function renderHealth(block, nodes, rows) {
   const items = rows.filter((r) => r.per.some((p) => p.c.status === "crit")).map((r) => {
     const bad = r.per.filter((p) => p.c.status === "crit");
     const text = single ? bad[0].c.value : bad.map((p) => p.n.name).join(", ");
-    return `<li>${icon("crit")}<span><b>${esc(r.k.title)}</b> — ${esc(text)}</span></li>`;
+    return `<li>${icon("crit")}<span><b>${esc(r.k.title)}</b> - ${esc(text)}</span></li>`;
   });
   for (const n of down) {
-    items.push(`<li>${icon("warn")}<span><a class="node-link" href="${nodeHref(n.name)}"><b>${esc(n.name)}</b></a> —
+    items.push(`<li>${icon("warn")}<span><a class="node-link" href="${nodeHref(n.name)}"><b>${esc(n.name)}</b></a> -
       проверить не удалось: ${esc(n.res.error || "нет связи по SSH")}</span></li>`);
   }
   if (fresh.length) {
@@ -136,8 +136,8 @@ function renderHealth(block, nodes, rows) {
   el.className = `health ${level}`;
   el.innerHTML = `${icon(level, "ico big-ico")}<div>
     <h2>${esc(title)}</h2>
-    <p class="sub">Проблем: ${count.crit} · внимание: ${count.warn} · в порядке: ${count.good} · нет данных: ${count.none}${
-      single ? "" : ` · узлов проверено: ${checked.length} из ${nodes.length}`}</p>
+    <p class="sub">Проблем: ${count.crit} / внимание: ${count.warn} / в порядке: ${count.good} / нет данных: ${count.none}${
+      single ? "" : ` / узлов проверено: ${checked.length} из ${nodes.length}`}</p>
     ${items.length ? `<ul class="issues">${items.join("")}</ul>` : ""}
   </div>`;
 }
@@ -148,10 +148,10 @@ function spread(per, lvl) {
   const top = names(lvl);
   if (top.length === per.length) {
     const same = new Set(per.map((p) => p.c.value)).size === 1;
-    return same ? `${esc(per[0].c.value)} · все узлы` : "на всех узлах";
+    return same ? `${esc(per[0].c.value)} / все узлы` : "на всех узлах";
   }
   let s = `на ${top.length} из ${per.length}: ${esc(top.join(", "))}`;
-  if (lvl === "crit" && names("warn").length) s += ` · внимание: ${esc(names("warn").join(", "))}`;
+  if (lvl === "crit" && names("warn").length) s += ` / внимание: ${esc(names("warn").join(", "))}`;
   return s;
 }
 
@@ -159,7 +159,7 @@ function detailLines(c) {
   return c.detail.map((line) => `<span class="check-detail">${esc(line)}</span>`).join("");
 }
 
-// «Как исправить»: одинаковые советы для нескольких узлов показываются один раз, со списком узлов
+// "Как исправить": одинаковые советы для нескольких узлов показываются один раз, со списком узлов
 function fixes(per, single) {
   const groups = new Map();
   for (const p of per) {
@@ -198,12 +198,12 @@ function checkRow(r, single, open) {
 // Действия из проверок: iof сам меняет узел. Кнопка в строке проверки открывает диалог, в нём
 // выбирается один узел и действие. Что умеет каждый узел, говорит поле act проверки от iof
 const ACT_CHECKS = {
-  hy2_hop: { title: "Смена портов Hysteria2", button: "Включить или выключить…" },
-  blocklist: { title: "Блок-лист сканеров", button: "Применить или снять…" },
+  hy2_hop: { title: "Смена портов Hysteria2", button: "Включить или выключить..." },
+  blocklist: { title: "Блок-лист сканеров", button: "Применить или снять..." },
 };
 const ACTS = {
   hop_on: { label: "Включить смену портов", cls: "primary",
-    text: (s) => `В listen Hysteria2 добавится диапазон ${s.hop || "HY2_HOP"} (HY2_HOP в /root/iof/iof.env). Основной порт останется, выданные ссылки продолжат работать как раньше. Служба перезапустится, клиенты переподключатся за несколько секунд. Если она не поднимется или не поставит правила, конфиг вернётся как был. Список портов попадёт только в ссылки групп с «Список портов в ссылках» на странице Hysteria2.` },
+    text: (s) => `В listen Hysteria2 добавится диапазон ${s.hop || "HY2_HOP"} (HY2_HOP в /root/iof/iof.env). Основной порт останется, выданные ссылки продолжат работать как раньше. Служба перезапустится, клиенты переподключатся за несколько секунд. Если она не поднимется или не поставит правила, конфиг вернётся как был. Список портов попадёт только в ссылки групп с \"Список портов в ссылках\" на странице Hysteria2.` },
   hop_off: { label: "Выключить смену портов", cls: "danger",
     text: () => "В listen останется основной порт, служба перезапустится. Группы со списком портов в ссылках пересоберутся: их клиентам нужны новые ссылки, со старыми они будут попадать на закрытые порты." },
   hy2_upgrade: { label: "Обновить Hysteria2", cls: "primary",
@@ -244,7 +244,7 @@ function openActions(id) {
   const pick = picked("dpi") || all.find((n) => checkOf(saved[n], id).act.length) || all[0] || "";
   $("#act-node").innerHTML = all.map((n) => {
     const c = checkOf(saved[n], id);
-    return `<option value="${esc(n)}">${esc(n)} — ${esc(WORDS[c.status])}</option>`;
+    return `<option value="${esc(n)}">${esc(n)} - ${esc(WORDS[c.status])}</option>`;
   }).join("");
   $("#act-node").value = pick;
   renderActDialog();
@@ -262,8 +262,8 @@ function renderActDialog() {
       <button class="btn${ACTS[a].cls ? ` ${ACTS[a].cls}` : ""}" type="button" data-act="${a}"${blocked ? " disabled" : ""}>${esc(ACTS[a].label)}</button>
     </div>`).join("")
     : `<p class="hint">${res && res.reachable
-      ? "Для этого узла действий нет: смотри «Как исправить» в проверке."
-      : "Узел не проверен или без связи: сначала «Проверить» в блоке «Защита от РКН»."}</p>`;
+      ? "Для этого узла действий нет: смотри \"Как исправить\" в проверке."
+      : "Узел не проверен или без связи: сначала \"Проверить\" в блоке \"Защита от РКН\"."}</p>`;
   $("#act-note").hidden = !blocked;
   $("#act-note").textContent = sec.running ? "Идёт другая задача, дождись её окончания."
     : "Идёт перенос управления: здесь изменения заблокированы.";
@@ -277,7 +277,7 @@ async function runAction(action) {
     const id = DEMO ? demoActionJob({ action, node }) : (await postJson("api/security", { action, node })).job;
     sec.kind = "audit";
     job.start(id);
-    $("#job").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    $("#job").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "nearest" });
   } catch (e) {
     formError(e.message, "#action-error");
   }
@@ -313,10 +313,10 @@ function renderSchedule() {
   const bwhen = (s.block_cron || "").trim().split(/\s+/).slice(0, 5).join(" ");
   const [tg, tgHint] = tgView(d.bot, s.tg, "audit", "Аудит");
   $("#sched").innerHTML =
-    `<dt>Расписание</dt><dd>${s.cron ? `<code>${esc(when)}</code> · iof audit cron` : badge("warn", "не запланирована")}</dd>
+    `<dt>Расписание</dt><dd>${s.cron ? `<code>${esc(when)}</code> / iof audit cron` : badge("warn", "не запланирована")}</dd>
      <dt>Telegram</dt><dd>${tg}</dd>
      <dt>Блок-лист</dt><dd>${!s.blocklist ? badge("none", "BLOCKLIST_URL не задан")
-       : s.block_cron ? `<code>${esc(bwhen)}</code> · iof block update` : badge("warn", "обновление не запланировано")}</dd>`;
+       : s.block_cron ? `<code>${esc(bwhen)}</code> / iof block update` : badge("warn", "обновление не запланировано")}</dd>`;
   const hints = [];
   if (!s.cron) hints.push("Раз в сутки, после ночного обслуживания: <code>sudo crontab -e</code>, строка <code>30 5 * * * /usr/local/bin/iof audit cron >/dev/null 2>&1</code>");
   if (s.blocklist && !s.block_cron) hints.push("Список сканеров на узлах обновляется раз в сутки строкой <code>15 5 * * * /usr/local/bin/iof block update >/dev/null 2>&1</code> в <code>sudo crontab -e</code>");
@@ -330,10 +330,10 @@ function renderSchedule() {
   $("#history").innerHTML = runs.length ? runs.map((h) => {
     const notes = [];
     if (h.down.length) notes.push(`${icon("warn")} нет связи: ${esc(h.down.join(", "))}`);
-    if (h.worse.length) notes.push(`${icon("warn")} стало хуже: ${esc(h.worse.map((w) => `${w.node} — ${titles[w.id] || w.id}`).join("; "))}`);
+    if (h.worse.length) notes.push(`${icon("warn")} стало хуже: ${esc(h.worse.map((w) => `${w.node} - ${titles[w.id] || w.id}`).join("; "))}`);
     return `<div class="item">
       <div class="item-head"><span class="item-title">${fmtWhen(h.at)}</span>
-        <span class="item-meta">${esc(RUN_WORDS[h.block] || h.block)} · узлов: ${h.nodes} · проблем: ${h.counts.crit} · внимание: ${h.counts.warn}</span></div>
+        <span class="item-meta">${esc(RUN_WORDS[h.block] || h.block)} / узлов: ${h.nodes} / проблем: ${h.counts.crit} / внимание: ${h.counts.warn}</span></div>
       ${notes.map((n) => `<p class="hint check-note">${n}</p>`).join("")}
     </div>`;
   }).join("") : `<p class="empty">Проверок ещё не было.</p>`;
@@ -411,7 +411,7 @@ async function run(block) {
     const id = DEMO ? demoAuditJob(body) : (await postJson("api/security", body)).job;
     sec.kind = "audit";
     job.start(id);
-    $("#job").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    $("#job").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "nearest" });
   } catch (e) {
     formError(e.message, "#action-error");
   }
@@ -422,8 +422,8 @@ function probeJobResult(j, lvl) {
   const reason = failReason(j.log);
   const start = j.title.includes("запуск"), result = j.title.includes("результат");
   if (j.state === "ok" || j.state === "warn") {
-    const text = start ? "Мишени запущены: команда для ПК — в карточке «Доступность из РФ»"
-      : result ? "Отчёт с ПК принят, результат в карточке «Доступность из РФ»" : "Мишени остановлены";
+    const text = start ? "Мишени запущены: команда для ПК - в карточке \"Доступность из РФ\""
+      : result ? "Отчёт с ПК принят, результат в карточке \"Доступность из РФ\"" : "Мишени остановлены";
     jobResult(lvl, `${icon(j.state === "ok" ? "good" : "warn")}<div>${text}${j.state === "warn" && reason
       ? `. Не на всех узлах: <b>${esc(reason)}</b>` : ""}</div>`);
   } else if (j.state === "error") {
@@ -466,9 +466,9 @@ function renderJob(j) {
 
 
 // Проверка с ПК (iof audit probe). Состояние: probe из iof api audit (сессия, последний результат,
-// история) и probe_state от панели (сессия и билет). Этапы карточки: idle — проверки нет, starting —
-// мишени запускаются, wait — ждём отчёт с ПК, import — отчёт принят, считается результат, expired —
-// мишени остановлены без отчёта, foreign — мишени запущены не из этой панели или до её перезапуска
+// история) и probe_state от панели (сессия и билет). Этапы карточки: idle - проверки нет, starting -
+// мишени запускаются, wait - ждём отчёт с ПК, import - отчёт принят, считается результат, expired -
+// мишени остановлены без отчёта, foreign - мишени запущены не из этой панели или до её перезапуска
 
 const PROBE_VERDICT = {
   ok: "проходит", blocked: "не проходит", stall: "встаёт", partial: "частично", mitm: "подмена",
@@ -502,7 +502,7 @@ function fmtLeft(left) {
 }
 
 // Команда для окна PowerShell на ПК: сохранить скрипт в файл и запустить его. Сразу из сети
-// (iex (iwr …)) не запускаем: так выглядит загрузчик вредоносного кода, и антивирусы это блокируют
+// (iex (iwr ...)) не запускаем: так выглядит загрузчик вредоносного кода, и антивирусы это блокируют
 function probeCommand(p) {
   return `iwr -UseBasicParsing '${p.origin}/api/probe/script?t=${p.ticket}' -OutFile iof-probe.ps1; powershell -NoProfile -ExecutionPolicy Bypass -File .\\iof-probe.ps1`;
 }
@@ -524,10 +524,10 @@ function renderProbeWait(stage) {
   if (el.hidden) return;
   let html;
   if (stage === "starting") {
-    html = `<p class="probe-line"><span class="spinner" aria-hidden="true"></span>Запускаю мишени на узлах и проверяю их с управляющего сервера…</p>`;
+    html = `<p class="probe-line"><span class="spinner" aria-hidden="true"></span>Запускаю мишени на узлах и проверяю их с управляющего сервера...</p>`;
   } else if (stage === "import") {
     html = `<p class="probe-line"><span class="spinner" aria-hidden="true"></span>Отчёт с ПК принят${p.pending
-      ? ", ждёт, пока закончится другая задача" : ""}: останавливаю мишени и считаю результат…</p>`;
+      ? ", ждёт, пока закончится другая задача" : ""}: останавливаю мишени и считаю результат...</p>`;
   } else if (stage === "expired") {
     html = `<div class="note warn">${icon("warn")}<div>Мишени проверки ${esc(s.id)} ${s.stopped ? "остановлены" : "отработали срок"}, отчёт с ПК не пришёл.
       Если скрипт сохранил его в <code>iof-probe-report.json</code>, на управляющем сервере:
@@ -567,7 +567,7 @@ function renderProbeResult(r) {
   if (!r) {
     el.className = "health";
     el.innerHTML = `${icon("none", "ico big-ico")}<div><h2>Проверки с ПК ещё не было</h2>
-      <p class="sub">«Начать проверку» поднимет мишени на узлах и даст команду для ПК. То же в терминале: <code>sudo iof audit probe start</code></p></div>`;
+      <p class="sub">\"Начать проверку\" поднимет мишени на узлах и даст команду для ПК. То же в терминале: <code>sudo iof audit probe start</code></p></div>`;
     box.innerHTML = "";
     return;
   }
@@ -585,15 +585,15 @@ function renderProbeResult(r) {
   el.className = `health ${r.confidence === "low" ? "warn" : level}`;
   el.innerHTML = `${icon(r.confidence === "low" ? "warn" : level, "ico big-ico")}<div>
     <h2>${esc(title)}</h2>
-    <p class="sub">Сеть ПК: ${esc(r.net.label)}${r.net.ip ? ` (${esc(r.net.ip)})` : ""} · уверенность: ${PROBE_CONF[r.confidence]} ·
-      проблем: ${count("crit")} · внимание: ${count("warn")} · в порядке: ${count("good")} · нет данных: ${count("none")}</p>
+    <p class="sub">Сеть ПК: ${esc(r.net.label)}${r.net.ip ? ` (${esc(r.net.ip)})` : ""} / уверенность: ${PROBE_CONF[r.confidence]} /
+      проблем: ${count("crit")} / внимание: ${count("warn")} / в порядке: ${count("good")} / нет данных: ${count("none")}</p>
     ${items.length ? `<ul class="issues">${items.join("")}</ul>` : ""}
   </div>`;
   box.innerHTML = `<ul class="checks">${shown.map(([name, n]) => `<li><details data-id="${esc(name)}"${open.has(name) ? " open" : ""}>
     <summary>${badge(n.status, WORDS[n.status])}<span class="item-title">${esc(name)}</span><span class="check-value">${esc(n.value)}</span></summary>
     <div class="check-body">
-      ${n.layers.length ? `<p class="check-why">Уверенность: ${PROBE_CONF[n.confidence]}. «С ПК» — что прошло от твоего провайдера,
-        «Контроль» — что прошло с управляющего сервера до той же мишени.</p>` : ""}
+      ${n.layers.length ? `<p class="check-why">Уверенность: ${PROBE_CONF[n.confidence]}. \"С ПК\" - что прошло от твоего провайдера,
+        \"Контроль\" - что прошло с управляющего сервера до той же мишени.</p>` : ""}
       ${n.detail.length ? `<p class="check-facts">${n.detail.map((x) => `<span class="check-detail">${esc(x)}</span>`).join("")}</p>` : ""}
       ${n.layers.length ? `<div class="table-wrap"><table class="trace">
         <thead><tr><th>Слой</th><th>С ПК</th><th>Контроль</th><th>Итог</th></tr></thead>
@@ -610,7 +610,7 @@ function renderProbeHistory(hist) {
   const runs = hist.slice(0, -1).slice(-5).reverse();
   $("#probe-history").innerHTML = runs.map((h) => `<div class="item">
     <div class="item-head"><span class="item-title">${fmtWhen(h.at)}</span>
-      <span class="item-meta">${esc(h.net)} · уверенность: ${PROBE_CONF[h.confidence]} · проблем: ${h.counts.crit} · внимание: ${h.counts.warn}</span></div>
+      <span class="item-meta">${esc(h.net)} / уверенность: ${PROBE_CONF[h.confidence]} / проблем: ${h.counts.crit} / внимание: ${h.counts.warn}</span></div>
   </div>`).join("");
 }
 
@@ -643,7 +643,7 @@ function renderProbe() {
   if (busy) sec.poll = setTimeout(() => pollProbe(stage), stage === "import" ? 3000 : 2000);
 }
 
-// Опрос во время проверки: этап меняется — данные загружаются целиком
+// Опрос во время проверки: этап меняется - данные загружаются целиком
 async function pollProbe(was) {
   if (!sec.data || sec.data.error || sec.request || sec.starting) return;
   if (DEMO || was === "import") return load({ was });
@@ -755,22 +755,22 @@ const DEMO_AUDIT_GROUPS = [["ssh", "SSH"], ["net", "Сеть и защита о�
 const DEMO_AUDIT_CATALOG = [
   ["ssh_root", "ssh", "Вход root по SSH", "Имя root известно заранее, поэтому пароль подбирают в первую очередь к нему. Вход только по ключу подбором не взять. iof заходит на узлы по ключу, пароль root ему не нужен."],
   ["ssh_password", "ssh", "Вход по паролю", "Пароль можно подобрать или подсмотреть, ключ нельзя. Боты перебирают пароли SSH на любом сервере круглые сутки."],
-  ["ssh_port", "ssh", "Порт SSH", "На порт 22 приходит основной поток автоматического подбора. При входе только по ключу это шум в журнале, при входе по паролю — риск."],
+  ["ssh_port", "ssh", "Порт SSH", "На порт 22 приходит основной поток автоматического подбора. При входе только по ключу это шум в журнале, при входе по паролю - риск."],
   ["ssh_keys", "ssh", "Вход по ключу", "По ключу iof выполняет команды на узле. Если authorized_keys доступен на запись другим пользователям, в него можно дописать чужой ключ."],
   ["firewall", "net", "Файрвол", "Без запрета по умолчанию снаружи доступно всё, что слушает порт, в том числе службы, поставленные случайно. Файрвол хостера (security group) с узла не виден: если он есть, это предупреждение можно оставить."],
-  ["ban", "net", "Блокировка подбора", "fail2ban или CrowdSec блокируют адрес после нескольких неудачных входов. При входе по паролю это основная защита от подбора, при входе только по ключу — чистый журнал."],
+  ["ban", "net", "Блокировка подбора", "fail2ban или CrowdSec блокируют адрес после нескольких неудачных входов. При входе по паролю это основная защита от подбора, при входе только по ключу - чистый журнал."],
   ["ban_port", "net", "Порт sshd в fail2ban", "Если jail sshd следит не за тем портом, на котором слушает SSH, блокировка адреса не закрывает ему SSH."],
   ["auth_fail", "net", "Неудачные входы за сутки", "Много попыток значит, что сервер перебирают. При входе только по ключу они безвредны."],
-  ["ports", "net", "Слушающие порты", "Каждый открытый порт — это служба, которую можно атаковать и по которой узел можно опознать. Ожидаемые: SSH, Hysteria2, контейнер AmneziaWG, порты ретранслятора. То, что слушает только 127.0.0.1, снаружи недоступно."],
+  ["ports", "net", "Слушающие порты", "Каждый открытый порт - это служба, которую можно атаковать и по которой узел можно опознать. Ожидаемые: SSH, Hysteria2, контейнер AmneziaWG, порты ретранслятора. То, что слушает только 127.0.0.1, снаружи недоступно."],
   ["updates", "upd", "Ожидающие обновления", "Обновления безопасности закрывают известные уязвимости. iof-nightly ставит их каждую ночь, если он запланирован в cron."],
   ["reboot", "upd", "Перезагрузка", "Новое ядро и системные библиотеки начинают работать только после перезагрузки. iof-nightly перезагружает узел после обновления."],
   ["nightly", "upd", "Ночное обслуживание", "iof-nightly обновляет пакеты и перезагружает узел. Если он давно не отрабатывал, узел остаётся без обновлений."],
   ["sudo_log", "sys", "Журнал sudo", "По журналу sudo видно, кто и какие команды выполнял от root. Без него не разобраться, что происходило на сервере."],
   ["pwquality", "sys", "Требования к паролям", "pam_pwquality не даёт задать короткий или простой пароль. Важно там, где по паролю входят в SSH или вызывают sudo."],
-  ["suid", "sys", "SUID-файлы", "SUID-файл выполняется с правами владельца, обычно root. Лишний такой файл — способ повысить права, его же оставляют после взлома."],
+  ["suid", "sys", "SUID-файлы", "SUID-файл выполняется с правами владельца, обычно root. Лишний такой файл - способ повысить права, его же оставляют после взлома."],
 ];
 
-// Проверки узла: всё в порядке, поверх — отличия over {id: [статус, значение, подробности, совет, команды]}
+// Проверки узла: всё в порядке, поверх - отличия over {id: [статус, значение, подробности, совет, команды]}
 function demoAuditChecks(awgPort, over) {
   const night = `отработало ${fmtWhen(new Date().setHours(4, 5, 0, 0) / 1000)}`;
   const reload = "sshd -t && systemctl reload ssh";
@@ -814,13 +814,13 @@ function demoAuditNodes() {
         "Сначала убедись, что сам входишь на сервер по ключу: iof уже ходит по ключу, ему пароль не нужен. На узле от root:",
         `printf 'PasswordAuthentication no\\nKbdInteractiveAuthentication no\\n' > /etc/ssh/sshd_config.d/00-iof-password.conf && ${reload}`],
       ssh_port: ["warn", "22, вход по паролю включён", [],
-        "Надёжнее выключить вход по паролю (проверка «Вход по паролю»): тогда порт не важен. Если пароли нужны, порт можно сменить, например на 2222: открой его в файрволе, затем выполни команду ниже. После неё на управляющем сервере в /root/iof/nodes.conf поставь узлу node-1 адрес SSH root@198.51.100.20:2222. На узле от root:",
+        "Надёжнее выключить вход по паролю (проверка \"Вход по паролю\"): тогда порт не важен. Если пароли нужны, порт можно сменить, например на 2222: открой его в файрволе, затем выполни команду ниже. После неё на управляющем сервере в /root/iof/nodes.conf поставь узлу node-1 адрес SSH root@198.51.100.20:2222. На узле от root:",
         "echo 'Port 2222' > /etc/ssh/sshd_config.d/00-iof-port.conf && sshd -t && systemctl daemon-reload && { systemctl restart ssh.socket 2>/dev/null; systemctl restart ssh; }"],
       firewall: ["crit", "нет, снаружи доступно всё, что слушает порт, есть лишние порты", [], fwHint, fw(["42345/udp", "443/udp"])],
       ban: ["crit", "нет, а вход по паролю включён", [], "В Ubuntu jail sshd включён сразу после установки. На узле от root:",
         "apt-get install -y fail2ban && systemctl enable --now fail2ban"],
       ban_port: ["none", "fail2ban не работает"],
-      auth_fail: ["crit", "1840, вход по паролю включён", [], "Выключи вход по паролю и поставь fail2ban: проверки «Вход по паролю» и «Блокировка подбора»."],
+      auth_fail: ["crit", "1840, вход по паролю включён", [], "Выключи вход по паролю и поставь fail2ban: проверки \"Вход по паролю\" и \"Блокировка подбора\"."],
       ports: ["crit", "лишние: 3306/tcp mysqld, 8080/tcp python3, файрвола нет",
         ["Ожидаемые: 22/tcp SSH, 443/udp Hysteria2, 42345/udp amnezia-awg2", "Только локально (loopback): 53/tcp systemd-resolve, 53/udp systemd-resolve"],
         "Узнай, что это за служба. Если она не нужна, останови её, иначе закрой порт файрволом. На узле от root:",
@@ -830,9 +830,9 @@ function demoAuditNodes() {
     })),
     "node-2": demoAuditChecks("43456", () => ({
       ports: ["good", "только ожидаемые: 22/tcp SSH, 443/udp Hysteria2, 43456/udp amnezia-awg2",
-        ["Ретранслятор (DNAT, без сокета): 45001/udp → 192.0.2.10:443, 45002/udp → 192.0.2.10:41234", "Только локально (loopback): 53/tcp systemd-resolve, 53/udp systemd-resolve"]],
+        ["Ретранслятор (DNAT, без сокета): 45001/udp на 192.0.2.10:443, 45002/udp на 192.0.2.10:41234", "Только локально (loopback): 53/tcp systemd-resolve, 53/udp systemd-resolve"]],
       updates: ["warn", "12, из них безопасности: 4", [`Списки пакетов обновлялись ${fmtWhen(Date.now() / 1000 - 9000)}`],
-        "Чтобы обновления ставились сами каждую ночь, запланируй iof-nightly (проверка «Ночное обслуживание»). Поставить сейчас. На узле от root:",
+        "Чтобы обновления ставились сами каждую ночь, запланируй iof-nightly (проверка \"Ночное обслуживание\"). Поставить сейчас. На узле от root:",
         "apt-get update && apt-get -y upgrade"],
       reboot: ["warn", "нужна (linux-image-6.8.0-48-generic)", [], "Клиенты узла отключатся на минуту. iof-nightly перезагружает узлы сам. На узле от root:", "reboot"],
       nightly: ["warn", `давно: последний раз ${fmtWhen(Date.now() / 1000 - 6 * 86400)}`, [], ...cron],
@@ -873,16 +873,16 @@ function demoBlockNodes(checks, at) {
 const DEMO_DPI_GROUPS = [["hy2", "Hysteria2"], ["awg", "AmneziaWG"], ["probe", "Что видно снаружи"], ["scan", "Сканеры"],
   ["rep", "Репутация адреса"], ["hyg", "Гигиена"]];
 const DEMO_DPI_CATALOG = [
-  ["hy2_mode", "hy2", "Режим маскировки", "Без маскировки Hysteria2 — это QUIC, который на запрос по HTTP/3 отвечает ошибкой 404: такой сервер легко отличить от сайта. Salamander делает трафик похожим на случайный шум, но на QUIC он уже не похож. Без Salamander с masquerade сервер выглядит как сайт с HTTP/3, но QUIC к зарубежным адресам фильтры режут. Это выбор, а не ошибка."],
+  ["hy2_mode", "hy2", "Режим маскировки", "Без маскировки Hysteria2 - это QUIC, который на запрос по HTTP/3 отвечает ошибкой 404: такой сервер легко отличить от сайта. Salamander делает трафик похожим на случайный шум, но на QUIC он уже не похож. Без Salamander с masquerade сервер выглядит как сайт с HTTP/3, но QUIC к зарубежным адресам фильтры режут. Это выбор, а не ошибка."],
   ["hy2_masq", "hy2", "Masquerade", "Тому, кто пришёл на порт Hysteria2 без пароля, сервер показывает сайт из masquerade. Если цель не отвечает, зонд увидит ошибку вместо сайта. Под Salamander masquerade снаружи не виден."],
   ["hy2_quic", "hy2", "Ответ на зонд QUIC", "Управляющий сервер отправляет на порт Hysteria2 пакет QUIC с несуществующей версией. Обычный сервер QUIC отвечает согласованием версий, под Salamander порт так не отвечает. Так видно, что получит тот, кто зондирует порт, и доходит ли до узла UDP."],
   ["hy2_port", "hy2", "Порт", "HTTP/3 работает на 443/udp, QUIC на другом порту встречается редко и заметнее. Под Salamander трафик не похож на QUIC на любом порту."],
   ["hy2_hop", "hy2", "Смена портов (port hopping)", "Клиент раз в полминуты меняет порт, поэтому блокировка одного порта или долгого потока UDP не обрывает связь. Для этого нужен диапазон портов на сервере и он же в ссылке клиента. iof включает диапазон на узле (iof hy2 hop), а список портов попадает только в ссылки групп с --hop: старые клиенты такую ссылку не импортируют."],
   ["hy2_template", "hy2", "Конфиг и шаблон", "iof hy2 install ставит на узлы конфиг по шаблону с управляющего сервера. Если конфиг узла потом правили вручную, маскировка на нём отличается от остальных, а повторная установка затрёт правки."],
-  ["awg_params", "awg", "Параметры обфускации", "AmneziaWG отличается от WireGuard мусорными пакетами (Jc, Jmin, Jmax), добавками к пакетам (S1–S4) и своими заголовками (H1–H4). С нулями и заголовками 1, 2, 3, 4 это обычный WireGuard, который фильтры узнают по первому пакету."],
+  ["awg_params", "awg", "Параметры обфускации", "AmneziaWG отличается от WireGuard мусорными пакетами (Jc, Jmin, Jmax), добавками к пакетам (S1-S4) и своими заголовками (H1-H4). С нулями и заголовками 1, 2, 3, 4 это обычный WireGuard, который фильтры узнают по первому пакету."],
   ["awg_same", "awg", "Одинаковые параметры на узлах", "С одинаковыми параметрами трафик узлов выглядит одинаково: признак, найденный для одного узла, подойдёт ко всем. Сравнение идёт по хэшу, сами значения в панель и в файлы не попадают."],
   ["tcp_web", "probe", "Порты 80 и 443/tcp", "Сайт с HTTP/3 отвечает и по обычному HTTPS на 443/tcp. Если на 443/udp есть QUIC, а 443/tcp закрыт, сервер на сайт не похож. Посторонняя служба на этих портах показывает зонду свои заголовки и сертификат."],
-  ["tls_cert", "probe", "Сертификат", "Сертификат видит любой, кто подключится к порту. Самоподписанный сертификат на имя известного сайта на адресе, который этому сайту не принадлежит, — заметный признак."],
+  ["tls_cert", "probe", "Сертификат", "Сертификат видит любой, кто подключится к порту. Самоподписанный сертификат на имя известного сайта на адресе, который этому сайту не принадлежит, - заметный признак."],
   ["icmp", "probe", "Ответ на ping", "Обычный сервер чаще отвечает на ping. Молчание само ничего не выдаёт: так настроено у многих хостеров."],
   ["names", "probe", "Имя сервера и PTR", "Обратную запись DNS (PTR) видит любой по адресу узла, имя сервера попадает в приветствия служб. Слова vpn, proxy, wg в них говорят о назначении сервера."],
   ["banners", "probe", "Лишние порты снаружи", "Служба на лишнем порту отвечает приветствием с названием и версией программы. По нему сканер понимает, что стоит на сервере."],
@@ -896,7 +896,7 @@ const DEMO_DPI_CATALOG = [
   ["time", "hyg", "Время", "При сбитых часах не проходит проверка сертификатов, а время в журналах узлов не сходится между собой."],
 ];
 
-// Проверки блока dpi для узла: частый случай, поверх — отличия over {id: [статус, значение, подробности, совет, команды]}
+// Проверки блока dpi для узла: частый случай, поверх - отличия over {id: [статус, значение, подробности, совет, команды]}
 function demoDpiChecks(addr, over) {
   const listDay = fmtWhen(new Date().setHours(5, 30, 0, 0) / 1000);
   const restart = "systemctl restart hysteria-server";
@@ -929,8 +929,8 @@ function demoDpiChecks(addr, over) {
   return Object.entries(all).map(([id, [status, value, detail = [], hint = "", cmd = "", act = []]]) => ({ id, status, value, detail, hint, cmd, act }));
 }
 
-// Что меняют действия в демо. hop — диапазон в listen (rules: правила стоят), ver — версия Hysteria2,
-// block — блок-лист на узле. Остальное как у узла в demoDpiNodes
+// Что меняют действия в демо. hop - диапазон в listen (rules: правила стоят), ver - версия Hysteria2,
+// block - блок-лист на узле. Остальное как у узла в demoDpiNodes
 const demoAct = {
   hop: { "node-2": { range: "10000-19999", rules: true }, "node-3": { range: "10000-19999", rules: false } },
   ver: { "node-1": "2.11.0" },
@@ -946,7 +946,7 @@ function demoVerGe(v, min) {
   return true;
 }
 
-// Проверка «Смена портов» узла name с основным портом port, тексты как у iof audit
+// Проверка "Смена портов" узла name с основным портом port, тексты как у iof audit
 function demoHopCheck(name, port) {
   const h = demoAct.hop[name], ver = demoAct.ver[name] || "2.13.0";
   const groups = `Групп ссылок со списком портов: ${demoState.groups.filter((g) => g.hop).length} из ${demoState.groups.length} (sudo iof hy2 add "Подпись" --hop)`;
@@ -954,7 +954,7 @@ function demoHopCheck(name, port) {
     const d = [groups, `Если у хостера свой файрвол в панели, в нём должен быть открыт UDP ${h.range}`];
     if (h.rules) return ["good", `диапазон ${h.range} на порт ${port}, правила ставит сама Hysteria2`, d, "", "", ["hop_off"]];
     return ["warn", `диапазон ${h.range} в конфиге, а правил перенаправления нет`, d,
-      "Клиенты со списком портов в ссылке попадают на закрытые порты. Служба не перезапущена после правки конфига, Hysteria2 старше 2.12.3 или у службы нет прав на правила (CAP_NET_ADMIN в юните). Включить заново с проверкой и откатом при неудаче — на управляющем сервере:",
+      "Клиенты со списком портов в ссылке попадают на закрытые порты. Служба не перезапущена после правки конфига, Hysteria2 старше 2.12.3 или у службы нет прав на правила (CAP_NET_ADMIN в юните). Включить заново с проверкой и откатом при неудаче - на управляющем сервере:",
       `sudo iof hy2 hop on ${name} --ports ${h.range}`, ["hop_on", "hop_off"]];
   }
   if (!demoVerGe(ver, "2.12.3")) {
@@ -963,11 +963,11 @@ function demoHopCheck(name, port) {
       `sudo iof hy2 upgrade ${name}\nsudo iof hy2 hop on ${name}`, ["hy2_upgrade"]];
   }
   return ["warn", `нет: клиенты всегда ходят на порт ${port}`, [],
-    `Включить: в listen добавится диапазон 10000-19999 (HY2_HOP в /root/iof/iof.env), основной порт ${port} останется, выданные ссылки продолжат работать как раньше. Список портов в ссылках получат только группы с --hop: такие ссылки импортируют Hiddify с 5.5.5 и официальный клиент, v2rayN и Hiddify старше — нет. На управляющем сервере:`,
+    `Включить: в listen добавится диапазон 10000-19999 (HY2_HOP в /root/iof/iof.env), основной порт ${port} останется, выданные ссылки продолжат работать как раньше. Список портов в ссылках получат только группы с --hop: такие ссылки импортируют Hiddify с 5.5.5 и официальный клиент, v2rayN и Hiddify старше - нет. На управляющем сервере:`,
     `sudo iof hy2 hop on ${name}\nsudo iof hy2 add "Подпись" --hop`, ["hop_on"]];
 }
 
-// Проверка «Блок-лист сканеров» узла name
+// Проверка "Блок-лист сканеров" узла name
 function demoBlockCheck(name) {
   const b = demoAct.block[name];
   const list = `В исходном списке строк с адресами: 1840, скачан ${fmtWhen(new Date().setHours(5, 30, 0, 0) / 1000)}`;
@@ -991,10 +991,10 @@ function demoDpiNodes() {
   const sameFix = "Так бывает, если серверы ставили копированием настроек. Свои параметры узел получит, если переустановить на нём AmneziaWG из приложения Amnezia. После этого на управляющем сервере:";
   const logFix = (c) => ["Ограничение задаётся при создании контейнера, приложение Amnezia его не ставит. Для новых контейнеров его можно задать в /etc/docker/daemon.json (log-opts max-size), а текущий лог обрезать командой ниже. На узле от root:",
     `truncate -s 0 "$(docker inspect -f '{{.LogPath}}' ${c})"`];
-  const jdFix = ["Ограничь срок, например неделей: старые записи journald удалит сам. Совсем короткий журнал мешает разбираться в сбоях, неделя — середина. На узле от root:",
+  const jdFix = ["Ограничь срок, например неделей: старые записи journald удалит сам. Совсем короткий журнал мешает разбираться в сбоях, неделя - середина. На узле от root:",
     "mkdir -p /etc/systemd/journald.conf.d && printf '[Journal]\\nMaxRetentionSec=7day\\n' > /etc/systemd/journald.conf.d/iof.conf && systemctl restart systemd-journald"];
   const local = "Проверено с самого управляющего сервера, а не снаружи: файрвол на пути не участвует";
-  const awg = ["Контейнер amnezia-awg2, интерфейс awg0", "Пакеты-подписи I1–I5: заданы I1"];
+  const awg = ["Контейнер amnezia-awg2, интерфейс awg0", "Пакеты-подписи I1-I5: заданы I1"];
   const checks = {
     main: demoDpiChecks("192.0.2.10", () => ({
       hy2_quic: ["good", "порт 443/udp отвечает как сервер QUIC (согласование версий)", [local]],
@@ -1009,7 +1009,7 @@ function demoDpiNodes() {
       hy2_mode: ["warn", "ни Salamander, ни masquerade: на запрос по HTTP/3 сервер отвечает 404", [],
         "Выбери одно. Masquerade: сервер показывает зонду чужой сайт, ссылки клиентов не меняются (команда ниже, адрес сайта замени на тот, что открывается с узла). Salamander: блок obfs в конфиге и новые ссылки клиентам. Чтобы новые узлы ставились так же, внеси блок и в шаблон на управляющем сервере. На узле от root:",
         `printf '\\nmasquerade:\\n  type: proxy\\n  proxy:\\n    url: https://example.org/\\n    rewriteHost: true\\n' >> /etc/hysteria/config.yaml\n${restart}`],
-      hy2_masq: ["warn", "не настроен: на запрос по HTTP/3 сервер отвечает 404", [], "Как добавить, написано в проверке «Режим маскировки»."],
+      hy2_masq: ["warn", "не настроен: на запрос по HTTP/3 сервер отвечает 404", [], "Как добавить, написано в проверке \"Режим маскировки\"."],
       hy2_quic: ["warn", "порт 8443/udp на зонд QUIC не ответил", [],
         "UDP от управляющего сервера до узла не дошёл: порт закрыт файрволом узла или хостера, либо QUIC режется по пути. Клиенты могут видеть то же самое. На узле от root:",
         "systemctl is-active hysteria-server\nss -uln | grep ':8443 '\nufw status | grep -w 8443"],
@@ -1017,20 +1017,20 @@ function demoDpiNodes() {
         "QUIC на нестандартном порту заметнее. Зато 443/udp фильтруют чаще: если так задумано, оставь. Сменить порт: команда на узле, затем на управляющем сервере sudo iof hy2 refresh (ссылки клиентов изменятся). На узле от root:",
         `sed -i -E 's/^listen:.*/listen: :443/' /etc/hysteria/config.yaml && ${restart}`],
       hy2_template: ["warn", "отличается от шаблона, блоки: listen, masquerade (на узле нет)", ["Шаблон: /etc/hysteria/config.yaml"],
-        "Если правки на узле нужны, внеси их и в шаблон. Вернуть узлу конфиг по шаблону — команда ниже. При auth userpass пользователи узла создадутся заново с новыми паролями: ссылки на этот узел изменятся, раздай их снова (sudo iof hy2 show). На управляющем сервере:",
+        "Если правки на узле нужны, внеси их и в шаблон. Вернуть узлу конфиг по шаблону - команда ниже. При auth userpass пользователи узла создадутся заново с новыми паролями: ссылки на этот узел изменятся, раздай их снова (sudo iof hy2 show). На управляющем сервере:",
         "sudo iof hy2 install node-1 --force"],
       awg_params: ["crit", "как у обычного WireGuard: параметры обфускации не заданы", ["Контейнер amnezia-awg, интерфейс wg0"],
         "Такой трафик фильтры узнают по первому пакету. Параметры задаёт приложение Amnezia при установке: поставь на сервер из приложения протокол AmneziaWG вместо WireGuard и выдай ключи заново. На управляющем сервере:",
         "sudo iof awg refresh"],
       awg_same: ["none", "параметров обфускации в конфиге нет, сравнивать нечего"],
       tcp_web: ["none", "отвечает 80/tcp nginx/1.24.0 (Ubuntu) (ответ 301), 443/tcp nginx/1.24.0 (Ubuntu) (ответ 200)",
-        ["Это не Hysteria2: что увидит зонд, зависит от этой службы. Оценки здесь нет, смотри проверку «Сертификат»"]],
+        ["Это не Hysteria2: что увидит зонд, зависит от этой службы. Оценки здесь нет, смотри проверку \"Сертификат\""]],
       tls_cert: ["good", "443/tcp: выдан Let's Encrypt на shop.example.net"],
       icmp: ["none", "не отвечает: ICMP закрыт на узле, у хостера или режется по пути"],
-      names: ["warn", "имя сервера: vpn-nl-1, PTR: vpn-nl-1.example.net", ["В имени сервера есть «vpn»", "В PTR есть «vpn»"],
+      names: ["warn", "имя сервера: vpn-nl-1, PTR: vpn-nl-1.example.net", ["В имени сервера есть \"vpn\"", "В PTR есть \"vpn\""],
         "PTR (reverse DNS) меняется в панели хостера. Имя сервера меняется командой ниже. На узле от root:", "hostnamectl set-hostname srv-node-1"],
       banners: ["warn", "снаружи открыты: 3306/tcp (5.7.44-log MySQL), 8080/tcp (HTTP, Server: SimpleHTTP/0.6 Python/3.12.3)", [],
-        "Останови службу или закрой порт файрволом: что это за порты, показывает проверка «Слушающие порты» в аудите сервера. На узле от root:",
+        "Останови службу или закрой порт файрволом: что это за порты, показывает проверка \"Слушающие порты\" в аудите сервера. На узле от root:",
         "ss -tulnp | grep -E ':(3306|8080) '\nsystemctl disable --now <служба>"],
       journald: ["warn", `срок не ограничен: самая старая запись от ${fmtWhen(Date.now() / 1000 - 74 * 86400)} (74 дн.)`, ["Журнал занимает 1.2G"], ...jdFix],
       hy2_log: ["warn", "уровень debug: в журнал пишется адрес каждого клиента и адреса, куда он ходит", [],
@@ -1040,12 +1040,12 @@ function demoDpiNodes() {
     })),
     "node-2": demoDpiChecks("203.0.113.30", () => ({
       hy2_mode: ["good", "Salamander: трафик похож на случайный шум",
-        ["Другой вариант — без Salamander с masquerade: сервер выглядит как сайт с HTTP/3. Это иной компромисс, а не улучшение"]],
+        ["Другой вариант - без Salamander с masquerade: сервер выглядит как сайт с HTTP/3. Это иной компромисс, а не улучшение"]],
       hy2_masq: ["none", "под Salamander masquerade снаружи не виден"],
       hy2_quic: ["good", "порт 443/udp на зонд QUIC не отвечает: так и выглядит Salamander", ["Доходит ли до узла UDP, под Salamander этот зонд не показывает"]],
       hy2_port: ["none", "443/udp: под Salamander трафик не похож на QUIC на любом порту"],
       hy2_template: ["warn", "отличается от шаблона, блоки: masquerade (на узле нет), obfs (в шаблоне нет)", ["Шаблон: /etc/hysteria/config.yaml"],
-        "Если правки на узле нужны, внеси их и в шаблон. Вернуть узлу конфиг по шаблону — команда ниже. При auth userpass пользователи узла создадутся заново с новыми паролями: ссылки на этот узел изменятся, раздай их снова (sudo iof hy2 show). На управляющем сервере:",
+        "Если правки на узле нужны, внеси их и в шаблон. Вернуть узлу конфиг по шаблону - команда ниже. При auth userpass пользователи узла создадутся заново с новыми паролями: ссылки на этот узел изменятся, раздай их снова (sudo iof hy2 show). На управляющем сервере:",
         "sudo iof hy2 install node-2 --force"],
       awg_params: ["warn", "вне допустимых границ: Jc, S1 и S2", [...awg, "Jc: нужно от 1 до 128, иначе мусорные пакеты перед рукопожатием не идут",
         "S1 + 56 = S2: пакеты начала и ответа рукопожатия выходят одной длины"], awgFix, "sudo iof awg refresh"],
@@ -1054,7 +1054,7 @@ function demoDpiNodes() {
       tls_cert: ["none", "снаружи не виден: 443/tcp закрыт, рукопожатие QUIC скрыто под Salamander"],
       asn: ["none", "не определён", ["Реестр не отдал номер AS для 203.0.113.30. Сеть: Example Cloud LLC (US)"]],
       registry: ["crit", "адрес 203.0.113.30 есть в выгрузке (запись 203.0.113.0/27)", [`В выгрузке записей: 412560, скачана ${fmtWhen(new Date().setHours(5, 30, 0, 0) / 1000)}`],
-        "У провайдеров, которые блокируют по реестру, узел недоступен. Помогает только другой адрес: новый IP у хостера или новый сервер (страница «Добавить сервер»). Старый узел убирается так, на управляющем сервере:",
+        "У провайдеров, которые блокируют по реестру, узел недоступен. Помогает только другой адрес: новый IP у хостера или новый сервер (страница \"Добавить сервер\"). Старый узел убирается так, на управляющем сервере:",
         "sudo iof node del node-2\nsudo iof refresh"],
       hy2_log: ["good", "уровень warn: адреса клиентов в журнал не пишутся"],
       awg_log: ["good", "ограничен: max-size 10m, сейчас 3.2 МБ"],
@@ -1067,7 +1067,7 @@ function demoDpiNodes() {
         "Зонд вместо сайта получит ошибку. Проверь адрес в masquerade.proxy.url или выбери другой сайт. На узле от root:",
         "curl -sI -m 8 'https://old-site.example/' | head -n 1"],
       hy2_template: ["warn", "отличается от шаблона, блоки: masquerade", ["Шаблон: /etc/hysteria/config.yaml"],
-        "Если правки на узле нужны, внеси их и в шаблон. Вернуть узлу конфиг по шаблону — команда ниже. При auth userpass пользователи узла создадутся заново с новыми паролями: ссылки на этот узел изменятся, раздай их снова (sudo iof hy2 show). На управляющем сервере:",
+        "Если правки на узле нужны, внеси их и в шаблон. Вернуть узлу конфиг по шаблону - команда ниже. При auth userpass пользователи узла создадутся заново с новыми паролями: ссылки на этот узел изменятся, раздай их снова (sudo iof hy2 show). На управляющем сервере:",
         "sudo iof hy2 install node-3 --force"],
       tcp_web: ["warn", "закрыты, а на 443/udp сервер изображает сайт с HTTP/3", [],
         "Настоящий сайт с HTTP/3 отвечает и по TCP. В Hysteria2 для этого есть masquerade.listenHTTPS и listenHTTP: команда добавляет их в блок masquerade. Если включён файрвол, открой 80/tcp и 443/tcp. На узле от root:",
@@ -1095,7 +1095,7 @@ function demoDpiNodes() {
   return demoBlockNodes(checks, demoAuditState.at.dpi);
 }
 
-// Действие из проверки в демо: задача как у iof, затем узел «проверяется заново»
+// Действие из проверки в демо: задача как у iof, затем узел "проверяется заново"
 function demoActionJob(body) {
   const n = body.node, now = Math.floor(Date.now() / 1000);
   const titles = { hop_on: "Смена портов Hysteria2: включение", hop_off: "Смена портов Hysteria2: выключение",
@@ -1171,7 +1171,7 @@ function demoAuditJob(body) {
   const lines = [`$ iof ${body.node ? `-n ${body.node} ` : ""}audit run ${body.block}`, `Проверяю узлы: ${names.length}, одновременно до 20`,
     ...names.filter((n) => n !== "node-5").map((n) => `== ${n}: проверен`)];
   if (down) lines.push("Ошибки (1):", "  node-5               нет связи по SSH");
-  lines.push("Подробно и как исправить: sudo iof audit show [узел], в панели — страница «Безопасность»");
+  lines.push("Подробно и как исправить: sudo iof audit show [узел], в панели - страница \"Безопасность\"");
   const title = body.block === "dpi" ? "Защита от РКН" : "Аудит сервера";
   return demoRunJob("audit", `${title}: ${body.node || "все узлы"}`, lines, down ? "warn" : "ok", () => {
     demoAuditState.at[body.block] = Math.floor(Date.now() / 1000);
@@ -1180,8 +1180,8 @@ function demoAuditJob(body) {
 }
 
 
-// Демо проверки с ПК. ?demo — результат со всеми вердиктами, ?demo=wait — мишени ждут отчёт,
-// ?demo=vpn — проверка шла через VPN (уверенность низкая), ?demo=open — провайдер ничего не фильтрует
+// Демо проверки с ПК. ?demo - результат со всеми вердиктами, ?demo=wait - мишени ждут отчёт,
+// ?demo=vpn - проверка шла через VPN (уверенность низкая), ?demo=open - провайдер ничего не фильтрует
 // (сайты из чёрного списка открываются, уверенность средняя). Тексты как у iof audit probe
 
 const DEMO_PROBE = new URLSearchParams(location.search).get("demo") || "";
@@ -1203,10 +1203,10 @@ const DEMO_LAYERS = {
   udp: ["ok", "5 из 5", "5 из 5"],
   quic: ["ok", "5 из 5", "5 из 5"],
   hy2: ["ok", "отвечает как QUIC", "отвечает как QUIC"],
-  tunnel: ["ok", "работает, 1630 мс", "—"],
+  tunnel: ["ok", "работает, 1630 мс", "-"],
 };
 
-// Как layer_status в iof: crit только при высокой уверенности, ping — только справка
+// Как layer_status в iof: crit только при высокой уверенности, ping - только справка
 function demoLayerStatus(id, v, conf) {
   if (conf === "low" || ["down", "unknown", "skipped"].includes(v)) return "none";
   if (v === "ok") return "good";
@@ -1227,7 +1227,7 @@ function demoProbeNode(addr, conf, over, extra) {
 function demoProbeResult(kind, at, session) {
   const conf = kind === "vpn" ? "low" : kind === "open" ? "medium" : "high";
   const local = "Контроль шёл с самого управляющего сервера: это не взгляд снаружи";
-  const tspu = "Похоже на ограничение ТСПУ: соединения с зарубежными хостингами встают после 15–20 КБ";
+  const tspu = "Похоже на ограничение ТСПУ: соединения с зарубежными хостингами встают после 15-20 КБ";
   const stall = {
     data: ["stall", "0 из 3; встаёт на 16 КБ (3 из 3)", "3 из 3", tspu],
     hy2: ["down", "молчит", "молчит", "Управляющему серверу порт тоже не ответил согласованием версий. Так выглядит Salamander: тогда Hysteria2 проверяет только туннель"],
@@ -1245,7 +1245,7 @@ function demoProbeResult(kind, at, session) {
       udp: ["blocked", "0 из 5", "5 из 5"],
       quic: ["blocked", "0 из 5", "5 из 5"],
       hy2: ["blocked", "молчит", "отвечает как QUIC"],
-      tunnel: ["fail", "не поднялся: client: timeout: no recent network activity", "—"],
+      tunnel: ["fail", "не поднялся: client: timeout: no recent network activity", "-"],
     }, kind !== "full" ? {} : {
       value: "с ПК не проходят: TCP, UDP, UDP, похожий на QUIC, Порт Hysteria2; туннель Hysteria2 не поднялся",
       hint: "Клиент Hysteria2 на ПК не поднял туннель по ссылке группы: проверь, что ссылка свежая (sudo iof hy2 show) и hysteria.exe новой версии. С ПК не доходит ничего: похоже, адрес узла заблокирован целиком. Проверь из другой сети (мобильный интернет): если так везде, помогает только новый адрес у хостера или другой узел.",
@@ -1253,7 +1253,7 @@ function demoProbeResult(kind, at, session) {
     "node-2": demoProbeNode("203.0.113.30", conf, kind === "vpn" ? {} : stall, kind === "vpn" ? {} : stallText),
     "node-3": demoProbeNode("203.0.113.41", conf, kind !== "full" ? {} : {
       udp: ["partial", "3 из 5", "5 из 5"],
-      tunnel: ["skipped", "не проверялся: в буфере обмена нет ссылки на этот узел", "—"],
+      tunnel: ["skipped", "не проверялся: в буфере обмена нет ссылки на этот узел", "-"],
     }, kind !== "full" ? {} : { value: "с ПК проходят не все попытки: UDP",
       hint: "Часть пакетов UDP теряется по дороге. Повтори проверку: если потери держатся, клиентам Hysteria2 на этом узле будет хуже, чем на остальных." }),
     "node-4": none("203.0.113.42", "не проверялся: нет python3, он нужен мишени", "apt install python3"),
@@ -1268,7 +1268,7 @@ function demoProbeResult(kind, at, session) {
   const reasons = {
     full: [],
     open: [black],
-    vpn: ["IP источника — адрес узла node-2: проверка шла через VPN на этот узел. Выключи VPN на ПК и повтори",
+    vpn: ["IP источника - адрес узла node-2: проверка шла через VPN на этот узел. Выключи VPN на ПК и повтори",
       "По whois сеть ПК не российская (US): провайдер другой страны или VPN",
       "На ПК включён адаптер WireGuard Tunnel: если это VPN в режиме TUN, трафик шёл через него", black],
   };
@@ -1292,7 +1292,7 @@ function demoProbeData() {
 }
 
 function demoProbeTargets() {
-  const check = (hy2) => `ping 3/3 · TCP 3/3 · TLS 3/3 · данные 3/3 · UDP 5/5 · QUIC 5/5 · Hysteria2 ${hy2 || "отвечает как QUIC"}`;
+  const check = (hy2) => `ping 3/3 / TCP 3/3 / TLS 3/3 / данные 3/3 / UDP 5/5 / QUIC 5/5 / Hysteria2 ${hy2 || "отвечает как QUIC"}`;
   const t = (addr, port, fw, hy2) => ({ addr, state: "started", port, fw, error: "", local: false, check: check(hy2) });
   return {
     main: { ...t("192.0.2.10", 41873, "open"), local: true },
@@ -1313,7 +1313,7 @@ function demoProbeState() {
   return { session: { id: "d3a0b5e6", started: s.started, expires: s.started + 900, stopped: 0, nodes: demoProbeTargets() }, now, panel };
 }
 
-// «Скрипт скачан»: через несколько секунд как будто приходит отчёт, ещё через несколько — результат
+// "Скрипт скачан": через несколько секунд как будто приходит отчёт, ещё через несколько - результат
 function demoProbeScript() {
   if (demoProbe.script_at) return;
   demoProbe.script_at = Date.now() / 1000;
@@ -1342,10 +1342,10 @@ function demoProbeJob(body) {
   const n = body.nodes.length ? ` -n ${body.nodes[0]}` : "";
   return demoRunJob("probe", "Проверка с ПК: запуск мишеней", [`$ iof${n} audit probe start`,
     "Проверка с ПК d3a0b5e6: запускаю мишени на узлах (6) на 15 мин и проверяю их отсюда",
-    "  main                 порт 41873  контроль: ping 3/3 · TCP 3/3 · TLS 3/3 · данные 3/3 · UDP 5/5 · QUIC 5/5",
+    "  main                 порт 41873  контроль: ping 3/3 / TCP 3/3 / TLS 3/3 / данные 3/3 / UDP 5/5 / QUIC 5/5",
     "  node-4               не проверяется: нет python3, он нужен мишени. Исправить на узле: apt install python3",
     "Ошибки (1):", "  node-5               нет связи по SSH",
-    "Мишени работают до 15:12. Дальше страница «Безопасность» панели,"], "warn", () => {
+    "Мишени работают до 15:12. Дальше страница \"Безопасность\" панели,"], "warn", () => {
     demoProbe.stage = "wait";
     demoProbe.started = Math.floor(Date.now() / 1000);
   });

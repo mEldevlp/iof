@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Узел · Island of Freedom</title>
+  <title>Узел / Island of Freedom</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="xterm.css">
   <link rel="stylesheet" href="app.css">
@@ -14,62 +14,62 @@
 </head>
 <body>
   <div class="shell">
-    <aside id="sidebar" class="sidebar">
+    <aside id="sidebar" class="sidebar" aria-label="Основная навигация">
       <a class="brand" href="./">
-        <img class="logo" src="logo-panel.svg" alt="" width="32" height="32">
-        <span><b>Island of Freedom</b><small>VPN-узлы: Hysteria2 и AWG</small></span>
+        <img class="logo" src="logo-panel.svg" alt="" width="36" height="36">
+        <span>Остров Свободы<small>Управление сетью</small></span>
       </a>
       <nav class="nav" aria-label="Разделы">
-        <p class="nav-label">Мониторинг</p>
-        <a href="./" aria-current="true">
-          <svg class="nav-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>
-          <span>Обзор</span>
+        <p class="nav-label">Инфраструктура</p>
+        <a href="./" aria-current="page">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg>
+          <span>Сеть</span>
         </a>
         <a href="hy2.html">
-          <span class="nav-logo nav-logo-hy2" aria-hidden="true"></span>
+          <img class="nav-logo" src="hy2-dark-logo.svg" alt="" width="18" height="18">
           <span>Hysteria2</span>
         </a>
         <a href="awg.html">
-          <span class="nav-logo nav-logo-amnezia" aria-hidden="true"></span>
+          <img class="nav-logo" src="amnezia-dark-logo.svg" alt="" width="18" height="18">
           <span>AmneziaWG</span>
         </a>
+        <a href="relays.html">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h8.5a1 1 0 010 7h-11a1 1 0 000 7H15" /><circle cx="18" cy="19" r="3" /><circle cx="6" cy="5" r="3" /></svg>
+          <span>Ретрансляторы</span>
+        </a>
         <a href="security.html">
-          <svg class="nav-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6 2.2v4.5c0 3.7-2.4 6.6-6 8.3-3.6-1.7-6-4.6-6-8.3V4.7zM7.4 10l1.9 1.9 3.4-3.7"/></svg>
-          <span>Безопасность</span>
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h8" /><path d="M13 12h8" /><path d="M13 19h8" /><path d="m3 17 2 2 4-4" /><path d="m3 7 2 2 4-4" /></svg>
+          <span>Диагностика</span>
         </a>
         <p class="nav-label">Управление</p>
-        <a href="add.html">
-          <svg class="nav-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="15" height="5.5" rx="1.5"/><path d="M9.5 11.5H4A1.5 1.5 0 0 0 2.5 13v1.5A1.5 1.5 0 0 0 4 16h5.5M15 11v6M12 14h6M5.5 5.75h.01"/></svg>
-          <span>Добавить сервер</span>
-        </a>
-        <a href="migrate.html">
-          <svg class="nav-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h13M13 4l3 3-3 3M17 13H4M7 10l-3 3 3 3"/></svg>
-          <span>Перенос</span>
-          <span id="nav-migrate" class="nav-badge" hidden></span>
-        </a>
-        <a href="bot.html">
-          <span class="nav-logo nav-logo-tg" aria-hidden="true"></span>
-          <span>Телеграм бот</span>
+        <a href="operations.html">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></svg>
+          <span>Операции</span>
         </a>
         <a href="service.html">
-          <svg class="nav-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.6 3.3a4 4 0 0 0-5 5.1l-4.3 4.3a1.6 1.6 0 0 0 2.3 2.3l4.3-4.3a4 4 0 0 0 5.1-5l-2.4 2.4-2.1-.3-.3-2.1z"/></svg>
-          <span>Сервис</span>
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></svg>
+          <span>Обслуживание</span>
+        </a>
+        <a href="bot.html">
+          <img class="nav-logo" src="tg-dark-logo.svg" alt="" width="18" height="18">
+          <span>Телеграм-бот</span>
+        </a>
+        <a href="migrate.html">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6a9 9 0 0 0-9 9V3" /><circle cx="18" cy="6" r="3" /><circle cx="6" cy="18" r="3" /></svg>
+          <span>Перенос управления</span>
+          <span id="nav-migrate" class="nav-badge" hidden></span>
         </a>
         <a href="settings.html">
-          <svg class="nav-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14M7 3v4M13 8v4M8 13v4"/></svg>
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 17H5" /><path d="M19 7h-9" /><circle cx="17" cy="17" r="3" /><circle cx="7" cy="7" r="3" /></svg>
           <span>Настройки</span>
         </a>
       </nav>
       <div class="side-foot">
-        <p id="demo-chip" class="demo-chip" hidden>Демо-режим: данные выдуманы, сервер не нужен</p>
-        <div class="theme-row">
-          <span id="theme-label">Тема</span>
-          <div class="theme" role="group" aria-labelledby="theme-label">
-            <button type="button" data-set-theme="auto" title="Как в системе" aria-label="Как в системе"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.75"/><path class="fill" d="M8 2.25a5.75 5.75 0 0 1 0 11.5z"/></svg></button>
-            <button type="button" data-set-theme="light" title="Светлая" aria-label="Светлая"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.75"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.06 1.06M11.54 11.54l1.06 1.06M3.4 12.6l1.06-1.06M11.54 4.46l1.06-1.06"/></svg></button>
-            <button type="button" data-set-theme="dark" title="Тёмная" aria-label="Тёмная"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.75 5.75 0 0 1 6.4 2.5a5.75 5.75 0 1 0 7.1 7.1z"/></svg></button>
-          </div>
+        <div class="p-controllerMini">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2" ry="2" /><rect width="20" height="8" x="2" y="14" rx="2" ry="2" /><line x1="6" x2="6.01" y1="6" y2="6" /><line x1="6" x2="6.01" y1="18" y2="18" /></svg>
+          <div><strong id="shell-controller-name">Управляющий сервер</strong><span id="shell-controller-detail">Управление сетью</span></div>
         </div>
+        <p id="demo-chip" class="demo-chip" hidden>Демонстрационные данные</p>
       </div>
     </aside>
 
@@ -78,7 +78,7 @@
         <button id="menu-btn" class="btn menu-btn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Меню">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
         </button>
-        <div class="page-title">
+        <div class="page-title"><a class="p-backLink" href="./"><svg class="ui-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg> Все серверы</a>
           <div id="node-heading" class="node-heading">
             <h1 id="node-title">Узел</h1>
             <button id="rename-open" class="btn small rename-open" type="button" title="Переименовать сервер" aria-label="Переименовать сервер" aria-controls="rename-form" aria-expanded="false" hidden>
@@ -98,7 +98,7 @@
           <p id="node-sub"><a href="./">Обзор</a></p>
         </div>
         <div class="controls">
-          <span id="stamp" class="stamp" aria-live="polite">Загрузка…</span>
+          <span id="stamp" class="stamp" aria-live="polite">Загрузка...</span>
           <label class="select">
             <span class="sr-only">Автообновление</span>
             <select id="auto">
@@ -152,51 +152,41 @@
           </div>
         </section>
 
-        <div id="node-body" class="grid3">
-          <section class="card">
-            <div class="card-head"><h2>Hysteria2</h2></div>
-            <dl id="hy2" data-skeleton="kv 4" class="kv"></dl>
-            <div id="hy2-actions" data-skeleton="buttons" class="btn-row"></div>
-          </section>
-          <section class="card">
-            <div class="card-head"><h2>AmneziaWG</h2></div>
-            <dl id="awg" data-skeleton="kv 4" class="kv"></dl>
-            <div class="btn-row">
-              <label id="awg-port-label" class="field" hidden><span>Порт UDP</span>
-                <input id="awg-port" type="number" min="1" max="65535" placeholder="51820">
-              </label>
-              <span id="awg-actions" data-skeleton="buttons"></span>
-            </div>
-            <p class="hint pad"><a id="awg-clients" href="awg.html">Клиенты и ключи AmneziaWG</a></p>
-          </section>
-          <section class="card">
-            <div class="card-head"><h2>Сервер</h2></div>
-            <dl id="res" data-skeleton="resources 7" class="kv"></dl>
-          </section>
+        <div id="node-tabs" class="p-tabs" role="group" aria-label="Разделы узла">
+          <button type="button" data-node-tab="services" aria-pressed="true">Службы и ресурсы</button><button type="button" data-node-tab="connections" aria-pressed="false">Группы и маршруты</button><button type="button" data-node-tab="history" aria-pressed="false">Операции узла</button>
         </div>
-
-        <div id="node-more" class="grid2">
-          <section class="card">
-            <div class="card-head"><h2>Группы Hysteria2 <span id="groups-count" class="count"></span></h2></div>
-            <div id="groups" data-skeleton="list 2" class="list"></div>
-          </section>
-          <section class="card">
-            <div class="card-head"><h2>Ретрансляторы <span id="relays-count" class="count"></span></h2></div>
-            <div id="relays" data-skeleton="list 2" class="list"></div>
-          </section>
+        <div id="node-body" class="p-twoColumns">
+          <section id="vpn-services" class="p-card"><div class="p-cardHead"><h2>VPN-службы</h2></div><div class="p-cardBody" data-skeleton="services 2">
+            <div class="p-serviceDetail"><div><h3>Hysteria2</h3><p id="hy2-summary"></p><div id="hy2-status"></div><details class="node-protocol-details"><summary>Подробности службы</summary><dl id="hy2" class="kv"></dl><div id="hy2-advanced"></div></details></div><div id="hy2-actions" class="p-actions"></div></div>
+            <div class="p-serviceDetail"><div><h3>AmneziaWG 2.0</h3><p>Контейнер VPN на узле</p><div id="awg-status"></div><details class="node-protocol-details"><summary>Подробности службы</summary><dl id="awg" class="kv"></dl><a id="awg-clients" href="awg.html">Клиенты и ключи AmneziaWG</a></details></div><div class="p-actions"><label id="awg-port-label" class="field" hidden><span>Порт UDP</span><input id="awg-port" type="number" min="1" max="65535" placeholder="51820"></label><span id="awg-actions"></span></div></div>
+          </div></section>
+          <div class="p-stack node-server-column">
+            <section class="p-card"><div class="p-cardHead"><h2>Сервер</h2></div><div class="p-cardBody"><dl id="res" data-skeleton="kv 7" class="kv"></dl></div></section>
+            <section class="p-card" aria-labelledby="node-note-title">
+              <div class="p-cardHead"><h2 id="node-note-title">Заметка</h2></div>
+              <form id="node-note-form" class="p-cardBody node-note-form" data-skeleton="note">
+                <textarea id="node-note" aria-labelledby="node-note-title" rows="3" maxlength="4000" placeholder="Например, хостинг и дата окончания оплаты" disabled></textarea>
+                <div class="node-note-actions">
+                  <p id="node-note-status" class="hint" role="status"></p>
+                  <button id="node-note-save" class="btn" type="submit" disabled>Сохранить</button>
+                </div>
+                <p id="node-note-error" class="form-error" role="alert" hidden></p>
+              </form>
+            </section>
+          </div>
         </div>
-
-        <section id="danger" data-skeleton="danger" class="card danger-zone">
-          <div class="card-head"><h2>Удаление узла</h2></div>
-          <p class="hint pad">Узел уберётся из <code>nodes.conf</code>, затем ссылки Hysteria2 и ключи AmneziaWG пересоберутся
-            уже без него: <code>iof node del</code> и <code>iof refresh</code>. Сам сервер iof не трогает: VPN на нём продолжит
-            работать, и выданные раньше ссылки на него тоже, пока сервер включён.</p>
-          <p id="delete-note" class="note warn" hidden></p>
-          <div class="btn-row"><button id="delete" class="btn danger" type="button" data-act="delete">Удалить узел</button></div>
+        <div id="node-more" class="p-twoColumns" hidden>
+          <section class="p-card"><div class="p-cardHead"><h2>Группы Hysteria2 <span id="groups-count" class="p-count"></span></h2></div><div id="groups" data-skeleton="list 2" class="list"></div></section>
+          <section class="p-card"><div class="p-cardHead"><h2>Ретрансляторы <span id="relays-count" class="p-count"></span></h2></div><div id="relays" data-skeleton="list 2" class="list"></div></section>
+        </div>
+        <section id="node-history" class="p-card" hidden><div class="p-cardHead"><h2>Операции с этим узлом</h2></div><div id="node-jobs" class="p-compactList"></div></section>
+        <section id="danger" class="p-card">
+          <div class="p-cardHead"><h2>Управление записью узла</h2></div><div class="p-cardBody">
+            <div class="p-managementRow"><div><h3>Имя в панели</h3><p>Меняет имя узла, не его сетевой адрес</p></div><button id="rename-record" class="btn" type="button">Переименовать</button></div>
+            <details class="p-dangerZone"><summary>Опасная зона / удаление из управления</summary><p>Узел уберётся из nodes.conf, ссылки Hysteria2 и ключи AmneziaWG пересоберутся без него. Сам VPS не удаляется, VPN на нём не останавливается. Выданные ранее конфигурации могут продолжать работать.</p><p id="delete-note" class="note warn" hidden></p><button id="delete" class="btn danger" type="button" data-act="delete">Удалить узел из управления</button></details>
+          </div>
         </section>
       </main>
-
-      <footer class="foot">Island of Freedom · by mEldevlp - <a href="https://github.com/mEldevlp">https://github.com/mEldevlp</a></footer>
     </div>
   </div>
 </body>

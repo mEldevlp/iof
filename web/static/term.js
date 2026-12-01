@@ -1,9 +1,9 @@
 "use strict";
 
 // Терминал на странице узла, как окно PuTTY: xterm.js рисует, ввод и вывод идут через WebSocket к панели,
-// а она запускает ssh на узел в псевдотерминале (для local — оболочку root на этом сервере).
+// а она запускает ssh на узел в псевдотерминале (для local - оболочку root на этом сервере).
 // POST api/term выдаёт одноразовый билет (там обычная защита панели от CSRF), с ним открывается
-// WebSocket api/term/ws. Двоичные сообщения — байты терминала, текстовые — JSON: resize, ping, exit.
+// WebSocket api/term/ws. Двоичные сообщения - байты терминала, текстовые - JSON: resize, ping, exit.
 // xterm.js грузится, только когда терминал открывают. В демо-режиме вместо узла выдуманная оболочка.
 // Разметка в node.html: #term, #term-target, #term-state, #term-note, #term-box, #term-full, #term-close
 
@@ -56,7 +56,7 @@ const Term = (() => {
     return loading;
   }
 
-  // Цвета терминала из app.css (--term-*), шрифт — моноширинный панели
+  // Цвета терминала из app.css (--term-*), шрифт - моноширинный панели
   function theme() {
     const css = getComputedStyle($("#term-box"));
     const v = (name) => css.getPropertyValue(name).trim();
@@ -67,7 +67,7 @@ const Term = (() => {
   }
 
   const STATES = {
-    connecting: () => '<span class="st"><span class="spinner" aria-hidden="true"></span>подключение…</span>',
+    connecting: () => '<span class="st"><span class="spinner" aria-hidden="true"></span>подключение...</span>',
     open: () => badge("good", "подключён"),
     closed: (why) => badge("none", why || "закрыт"),
     error: () => badge("crit", "ошибка"),
@@ -182,22 +182,22 @@ const Term = (() => {
     const x = t.exit;
     if (x && x.error) { setState("error", x.error); return; }
     if (x) {
-      say(`[сессия завершена${x.code ? `, код ${x.code}` : ""}. Enter — подключиться снова]`);
+      say(`[сессия завершена${x.code ? `, код ${x.code}` : ""}. Enter - подключиться снова]`);
       setState("closed", "сессия завершена");
     } else if (opened) {
-      say("[соединение с панелью прервалось. Enter — подключиться снова]");
+      say("[соединение с панелью прервалось. Enter - подключиться снова]");
       setState("closed", "соединение прервалось");
     } else {
       setState("error", `не удалось открыть WebSocket к панели (код ${code}). Если панель за nginx, ему нужны заголовки Upgrade и Connection для api/term/ws`);
     }
   }
 
-  // Открыть терминал узла: node = { name, ssh, enabled }. Тот же узел уже открыт — только фокус
+  // Открыть терминал узла: node = { name, ssh, enabled }. Тот же узел уже открыт - только фокус
   async function open(node) {
     const card = $("#term");
     card.hidden = false;
     $("#term-target").textContent = node.ssh === "local" ? "этот сервер" : node.ssh;
-    card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "nearest" });
     $("#term-body").hidden = !node.enabled && !DEMO;
     $("#term-full").hidden = $("#term-body").hidden;
     if (!node.enabled && !DEMO) {
